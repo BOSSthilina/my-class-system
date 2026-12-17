@@ -1,7 +1,7 @@
 // ========================================================
 // ⚙️ GLOBAL CONFIGURATION & VARIABLES
 // ========================================================
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbybyvl6GtFlgpUgx4N9kY7X_tXnY5-inbSsjcUyuhXtEw4Dy1wH0Jo3HYH3X0M8WVt3/exec"; // ඔබේ Apps Script Web App URL එක මෙහි යොදන්න
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbybyvl6GtFlgpUgx4N9kY7X_tXnY5-inbSsjcUyuhXtEw4Dy1wH0Jo3HYH3X0M8WVt3/exec";
 const API_TOKEN = "ThilinaMaths@2026_Secure";
 
 let students = [];
@@ -18,6 +18,11 @@ function cleanPhoneNumber(phone) {
     return cleaned;
 }
 
+// Active (non-archived) students helper
+function getActiveStudents() {
+    return students.filter(s => !s.archived);
+}
+
 // ========================================================
 // 📥 DATA LOADING & SAVING (Google Apps Script Integration)
 // ========================================================
@@ -29,6 +34,9 @@ async function loadData() {
             students = data;
             renderStudents();
             checkBirthdays();
+            if (typeof renderArchivedList === "function") {
+                renderArchivedList();
+            }
         } else if (data.error) {
             alert("⚠️ ආරක්ෂක දෝෂයක් (Security Error): " + data.error);
             console.error("Security Error:", data.error);
@@ -52,7 +60,6 @@ async function saveData() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-    // 1. වර්තමාන මාසය ස්වයංක්‍රීයව Select කිරීම (Current Month Auto-Set)
     let currentMonthName = monthsOrder[new Date().getMonth()];
     let monthSelectEl = document.getElementById("monthSelect");
     if (monthSelectEl) {
@@ -64,7 +71,7 @@ document.addEventListener("DOMContentLoaded", () => {
         let toggleBtn = document.querySelector(".dark-mode-toggle");
         if (toggleBtn) toggleBtn.innerText = "☀️";
     }
-    
+
     loadData().then(() => {
         showSection('summarySection');
     }).catch(err => {
@@ -74,7 +81,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 // ========================================================
-// 🖥️ NAVIGATION & UI CONTROLLERS (Active Color Fix)
+// 🖥️ NAVIGATION & UI CONTROLLERS
 // ========================================================
 function showSection(sectionId) {
     document.querySelectorAll('.nav-section').forEach(section => {
@@ -84,27 +91,29 @@ function showSection(sectionId) {
     if (activeSection) {
         activeSection.style.display = 'block';
     }
-    
-    const navButtons = document.querySelectorAll('.navbar button');
+
+    const navButtons = document.querySelectorAll('.navbar button, .nav-btn');
     navButtons.forEach(btn => {
         let onclickAttr = btn.getAttribute('onclick') || "";
-        if (onclickAttr.includes(sectionId)) {
-            btn.style.background = '#2980b9';
-            btn.style.color = '#ffffff'; // Active වුණාම පෙණෙන විදිහට White color දීම
-        } else {
-            btn.style.background = 'none';
-            btn.style.color = '#374151'; // සාමාන්‍ය අවස්ථාවේ Dark gray color දීම
+        if (onclickAttr.includes(`'${sectionId}'`) || onclickAttr.includes(`"${sectionId}"`)) {
+            btn.classList.add("active");
+        } else if (btn.classList.contains("nav-btn")) {
+            btn.classList.remove("active");
         }
     });
+
+    if (sectionId === "promoteSection" && typeof renderArchivedList === "function") {
+        renderArchivedList();
+    }
 }
 
 // ========================================================
-// 👥 STUDENT RENDERING & CORE MANAGEMENT (PDF Button Added)
+// 👥 STUDENT RENDERING & CORE MANAGEMENT
 // ========================================================
 function renderStudents() {
     let list = document.getElementById("studentList");
     if (!list) return;
-    
+
     let search = document.getElementById("searchBar").value.toLowerCase();
     let month = document.getElementById("monthSelect").value;
     let selectedGrade = document.getElementById("gradeFilter").value;
@@ -112,13 +121,14 @@ function renderStudents() {
     list.innerHTML = "";
 
     let currentMonthIdx = monthsOrder.indexOf(month);
+    let activeStudents = getActiveStudents();
 
-    let filteredList = students.filter(s => {
+    let filteredList = activeStudents.filter(s => {
         let matchesSearch = (s.name || "").toLowerCase().includes(search);
         let matchesGrade = (selectedGrade === "All") || (s.grade === selectedGrade);
         let studentGroup = s.group || s.class || s.classGroup || "";
         let matchesGroup = (selectedGroup === "All") || (studentGroup === selectedGroup);
-        
+
         let isAvailableInMonth = true;
         if (s.joinedMonth) {
             let joinedIdx = monthsOrder.indexOf(s.joinedMonth);
@@ -128,17 +138,17 @@ function renderStudents() {
         }
         return matchesSearch && matchesGrade && matchesGroup && isAvailableInMonth;
     });
-    
+
     filteredList.forEach((s) => {
         let sIdx = students.indexOf(s);
-        let sameGradeStudents = students.filter(st => st.grade === s.grade);
+        let sameGradeStudents = activeStudents.filter(st => st.grade === s.grade);
         let rankedInGrade = [...sameGradeStudents].sort((a, b) => (b.marks?.[month] || 0) - (a.marks?.[month] || 0));
         let rank = rankedInGrade.findIndex(rs => rs.name === s.name) + 1;
-        
-        if(!s.attendance) s.attendance = {};
-        if(!s.attendance[month]) s.attendance[month] = ["-","-","-","-"];
-        if(!s.fees) s.fees = {};
-        if(!s.marks) s.marks = {};
+
+        if (!s.attendance) s.attendance = {};
+        if (!s.attendance[month]) s.attendance[month] = ["-", "-", "-", "-"];
+        if (!s.fees) s.fees = {};
+        if (!s.marks) s.marks = {};
 
         let isPaid = s.fees[month] === "Paid";
         let score = s.marks[month] || 0;
@@ -146,7 +156,7 @@ function renderStudents() {
         let card = document.createElement("div");
         card.className = "student-card";
         card.style.borderLeft = isPaid ? "8px solid #27ae60" : "8px solid #e74c3c";
-        
+
         let badge = "";
         if (score > 0) {
             if (rank === 1) badge = "🥇 1st Place";
@@ -161,7 +171,7 @@ function renderStudents() {
             </div>
             <small>${s.group} | Fee: Rs.${s.fee}</small>
             ${isPaid && s.paymentDates && s.paymentDates[month] ? `<div style="font-size:11px; color:#27ae60; margin-top:3px;">✅ Paid on: ${s.paymentDates[month]}</div>` : ''}
-            
+
             <div style="margin:10px 0;">
                 ${s.attendance[month].map((a, i) => `<button class="att-btn ${a==='P'?'present':a==='A'?'absent':''}" onclick="mark(${sIdx},'${month}',${i})">${a}</button>`).join('')}
             </div>
@@ -193,11 +203,11 @@ function renderStudents() {
     });
 
     updatePendingList();
-    updateIncomeSummary(filteredList); 
+    updateIncomeSummary(filteredList);
 }
 
 async function saveMarks(sIdx, month) {
-    if(!students[sIdx].marks) students[sIdx].marks = {};
+    if (!students[sIdx].marks) students[sIdx].marks = {};
     students[sIdx].marks[month] = document.getElementById(`m-${sIdx}`).value;
     await saveData();
     renderStudents();
@@ -206,7 +216,7 @@ async function saveMarks(sIdx, month) {
 async function mark(sIdx, month, wIdx) {
     let curr = students[sIdx].attendance[month][wIdx];
     students[sIdx].attendance[month][wIdx] = curr === "P" ? "A" : curr === "A" ? "-" : "P";
-    await saveData(); 
+    await saveData();
     renderStudents();
 }
 
@@ -227,9 +237,9 @@ function sendProgress(idx, month) {
     if (!phone) { alert("දුරකථන අංකයක් නැත!"); return; }
 
     let score = s.marks?.[month] || 0;
-    let sameGradeStudents = students.filter(st => st.grade === s.grade);
+    let sameGradeStudents = getActiveStudents().filter(st => st.grade === s.grade);
     let rankedInGrade = [...sameGradeStudents].sort((a, b) => (b.marks?.[month] || 0) - (a.marks?.[month] || 0));
-    
+
     let rank = rankedInGrade.findIndex(rs => rs.name === s.name) + 1;
     let first = rankedInGrade[0] ? (rankedInGrade[0].marks?.[month] || 0) : "0";
     let second = rankedInGrade[1] ? (rankedInGrade[1].marks?.[month] || 0) : "0";
@@ -260,13 +270,13 @@ function startBulkQueue(list, title) {
     }
     bulkQueue = list;
     bulkCurrentIndex = 0;
-    
+
     let modalTitle = document.getElementById("bulkModalTitle");
-    if(modalTitle) modalTitle.innerText = title;
-    
+    if (modalTitle) modalTitle.innerText = title;
+
     let bulkModal = document.getElementById("bulkModal");
-    if(bulkModal) bulkModal.style.display = "flex";
-    
+    if (bulkModal) bulkModal.style.display = "flex";
+
     updateBulkModalUI();
 }
 
@@ -274,26 +284,26 @@ function updateBulkModalUI() {
     let total = bulkQueue.length;
     let current = bulkCurrentIndex;
     let percentage = total > 0 ? Math.round((current / total) * 100) : 0;
-    
+
     let progressBar = document.getElementById("bulkProgressBar");
-    if(progressBar) progressBar.style.width = percentage + "%";
-    
+    if (progressBar) progressBar.style.width = percentage + "%";
+
     let statusDiv = document.getElementById("bulkModalStatus");
     let sendBtn = document.getElementById("bulkSendBtn");
 
     if (current < total) {
         let item = bulkQueue[current];
-        if(statusDiv) {
+        if (statusDiv) {
             statusDiv.innerHTML = `<b>Progress:</b> (${current + 1}/${total}) sent<br>` +
                                   `<b>Next Student:</b> ${item.student.name} (${item.student.phone || 'No phone'})`;
         }
-        if(sendBtn) {
+        if (sendBtn) {
             sendBtn.style.display = "block";
             sendBtn.innerText = `🚀 Send to ${item.student.name}`;
         }
     } else {
-        if(statusDiv) statusDiv.innerHTML = `<b>✅ සියලුම මැසේජ් යවා අවසන්!</b>`;
-        if(sendBtn) sendBtn.style.display = "none";
+        if (statusDiv) statusDiv.innerHTML = `<b>✅ සියලුම මැසේජ් යවා අවසන්!</b>`;
+        if (sendBtn) sendBtn.style.display = "none";
     }
 }
 
@@ -311,7 +321,7 @@ function sendNextBulkMessage() {
 
 function closeBulkModal() {
     let bulkModal = document.getElementById("bulkModal");
-    if(bulkModal) bulkModal.style.display = "none";
+    if (bulkModal) bulkModal.style.display = "none";
     bulkQueue = [];
     bulkCurrentIndex = 0;
 }
@@ -322,8 +332,8 @@ function closeBulkModal() {
 function sendBulkBirthdaysModal() {
     let today = new Date();
     let dateStr = (today.getMonth() + 1).toString().padStart(2, '0') + "-" + today.getDate().toString().padStart(2, '0');
-    
-    let birthdaysToday = students.filter(s => {
+
+    let birthdaysToday = getActiveStudents().filter(s => {
         let bDay = s.birthday || s.dob || "";
         return bDay.includes(dateStr);
     });
@@ -347,14 +357,14 @@ function send4WeekRemind(idx, month) {
         alert("මෙම සිසුවාට දුරකථන අංකයක් ඇතුළත් කර නැත!");
         return;
     }
-    
+
     let msg = `ආදරණීය දෙමාපියනි, 🙏\n\n` +
               `ඔබගේ දරුවා (*${s.name}*) අපගේ පන්තියට නිතරම සහභාගී වන අයුරු දැකීම සතුටකි. ` +
               `කෙසේ වෙතත්, පසුගිය *${month}* මාසයට අදාළ පන්ති ගාස්තු ගෙවීම් පිළිබඳව තවමත් අපගේ පද්ධතියේ යාවත්කාලීන වී නැති බව කාරුණිකව මතක් කර සිටිමු.\n\n` +
               `ඔබ දැනටමත් එම ගෙවීම සිදු කර ඇත්නම්, කරුණාකර මෙම පණිවිඩය නොසලකා හරින්න. ` +
               `කිසියම් අපහසුතාවක් ඇත්නම් අපව දැනුවත් කරන මෙන් ඉල්ලා සිටිමි.\n\n` +
               `ස්තුතියි! 🌸\n*Excellence Maths Class*`;
-              
+
     window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
 }
 
@@ -364,13 +374,14 @@ function sendBulkProgress() {
     let selectedGrade = document.getElementById("gradeFilter").value;
     let selectedGroup = document.getElementById("groupFilter").value;
     let currentMonthIdx = monthsOrder.indexOf(month);
+    let activeStudents = getActiveStudents();
 
-    let filtered = students.filter(s => {
+    let filtered = activeStudents.filter(s => {
         let matchesSearch = (s.name || "").toLowerCase().includes(search);
         let matchesGrade = (selectedGrade === "All") || (s.grade === selectedGrade);
         let studentGroup = s.group || s.class || s.classGroup || "";
         let matchesGroup = (selectedGroup === "All") || (studentGroup === selectedGroup);
-        
+
         let isAvailableInMonth = true;
         if (s.joinedMonth) {
             let joinedIdx = monthsOrder.indexOf(s.joinedMonth);
@@ -381,7 +392,7 @@ function sendBulkProgress() {
 
     let queue = filtered.map(s => {
         let score = s.marks?.[month] || 0;
-        let sameGradeStudents = students.filter(st => st.grade === s.grade);
+        let sameGradeStudents = activeStudents.filter(st => st.grade === s.grade);
         let rankedInGrade = [...sameGradeStudents].sort((a, b) => (b.marks?.[month] || 0) - (a.marks?.[month] || 0));
         let rank = rankedInGrade.findIndex(rs => rs.name === s.name) + 1;
         let first = rankedInGrade[0]?.marks?.[month] || 0;
@@ -413,15 +424,15 @@ function sendBulk3WeekReminders() {
     let selectedGroup = document.getElementById("groupFilter").value;
     let currentMonthIdx = monthsOrder.indexOf(month);
 
-    let filtered = students.filter(s => {
+    let filtered = getActiveStudents().filter(s => {
         let matchesSearch = (s.name || "").toLowerCase().includes(search);
         let matchesGrade = (selectedGrade === "All") || (s.grade === selectedGrade);
         let studentGroup = s.group || s.class || s.classGroup || "";
         let matchesGroup = (selectedGroup === "All") || (studentGroup === selectedGroup);
-        
+
         let attendanceCount = (s.attendance?.[month] || []).filter(a => a === "P").length;
         let isUnpaid = (s.fees?.[month] !== "Paid" && s.fees?.[month] !== "Excused");
-        
+
         let isAvailableInMonth = true;
         if (s.joinedMonth) {
             let joinedIdx = monthsOrder.indexOf(s.joinedMonth);
@@ -443,11 +454,11 @@ function sendBulk3WeekReminders() {
 function sendBulk4WeekReminders() {
     let month = document.getElementById("monthSelect").value;
     let currentMonthIdx = monthsOrder.indexOf(month);
-    
-    let filtered = students.filter(s => {
+
+    let filtered = getActiveStudents().filter(s => {
         let attendanceCount = (s.attendance?.[month] || []).filter(a => a === "P").length;
         let isUnpaid = (s.fees?.[month] !== "Paid" && s.fees?.[month] !== "Excused");
-        
+
         let isAvailableInMonth = true;
         if (s.joinedMonth) {
             let joinedIdx = monthsOrder.indexOf(s.joinedMonth);
@@ -479,12 +490,12 @@ function sendCustomBulkMessage() {
     let selectedGroup = document.getElementById("groupFilter").value;
     let currentMonthIdx = monthsOrder.indexOf(month);
 
-    let filtered = students.filter(s => {
+    let filtered = getActiveStudents().filter(s => {
         let matchesSearch = (s.name || "").toLowerCase().includes(search);
         let matchesGrade = (selectedGrade === "All") || (s.grade === selectedGrade);
         let studentGroup = s.group || s.class || s.classGroup || "";
         let matchesGroup = (selectedGroup === "All") || (studentGroup === selectedGroup);
-        
+
         let isAvailableInMonth = true;
         if (s.joinedMonth) {
             let joinedIdx = monthsOrder.indexOf(s.joinedMonth);
@@ -515,18 +526,19 @@ function updatePendingList() {
     display.innerHTML = "";
 
     let currentMonthIdx = monthsOrder.indexOf(month);
+    let activeStudents = getActiveStudents();
 
-    let groupsToShow = (selectedGroup === "All") 
-        ? [...new Set(students.map(s => s.group || s.class || s.classGroup).filter(g => g && g.trim() !== ""))] 
+    let groupsToShow = (selectedGroup === "All")
+        ? [...new Set(activeStudents.map(s => s.group || s.class || s.classGroup).filter(g => g && g.trim() !== ""))]
         : [selectedGroup];
 
     groupsToShow.forEach(groupName => {
-        let unpaid = students.filter(s => {
+        let unpaid = activeStudents.filter(s => {
             let studentGroup = s.group || s.class || s.classGroup || "";
             let matchesGroup = studentGroup === groupName;
             let matchesGrade = (selectedGrade === "All") || (s.grade === selectedGrade);
             let isUnpaid = (!s.fees || (s.fees[month] !== "Paid" && s.fees[month] !== "Excused"));
-            
+
             let isAvailableInMonth = true;
             if (s.joinedMonth) {
                 let joinedIdx = monthsOrder.indexOf(s.joinedMonth);
@@ -557,11 +569,11 @@ function updatePendingList() {
                 <pre style="font-size:11px; background:#f9f9f9; padding:8px; border-radius:4px; margin:8px 0; border:1px solid #eee; color: black;">${namesList}</pre>
                 <button class="copy-pending-btn" data-msg="${safeMsg}" style="background:#25D366; font-size:11px; padding:6px; width:100%; border-radius:5px; color:white; border:none; cursor:pointer;">📋 Copy ${groupName} List</button>
             `;
-            
+
             div.querySelector(".copy-pending-btn").addEventListener("click", function() {
                 copyToClipboard(this.getAttribute("data-msg"));
             });
-            
+
             display.appendChild(div);
         }
     });
@@ -572,16 +584,17 @@ function updatePendingList() {
 }
 
 function updateIncomeSummary(dataToShow) {
-    let listToCalculate = dataToShow || students; 
+    let listToCalculate = dataToShow || getActiveStudents();
     let month = document.getElementById("monthSelect").value;
     let summaryMonthLabel = document.getElementById("summaryMonth");
-    if(summaryMonthLabel) summaryMonthLabel.innerText = month;
+    if (summaryMonthLabel) summaryMonthLabel.innerText = month;
 
     let totalExpected = 0;
     let totalCollected = 0;
-    let counts = {}; 
+    let counts = {};
 
     listToCalculate.forEach(s => {
+        if (s.archived) return;
         let fee = parseFloat(s.fee) || 0;
         if (!s.fees || s.fees[month] !== "Excused") {
             totalExpected += fee;
@@ -600,18 +613,18 @@ function updateIncomeSummary(dataToShow) {
     let tp = document.getElementById("totalPending");
     let tsc = document.getElementById("totalStudentsCount");
 
-    if(te) te.innerText = `Rs. ${totalExpected.toLocaleString()}`;
-    if(tc) tc.innerText = `Rs. ${totalCollected.toLocaleString()}`;
-    if(tp) tp.innerText = `Rs. ${totalPending.toLocaleString()}`;
-    if(tsc) tsc.innerText = listToCalculate.length;
+    if (te) te.innerText = `Rs. ${totalExpected.toLocaleString()}`;
+    if (tc) tc.innerText = `Rs. ${totalCollected.toLocaleString()}`;
+    if (tp) tp.innerText = `Rs. ${totalPending.toLocaleString()}`;
+    if (tsc) tsc.innerText = listToCalculate.filter(s => !s.archived).length;
 
     let gradeHtml = Object.keys(counts)
         .sort()
         .map(g => `<span>${g}: ${counts[g]}</span>`)
         .join("");
-    
+
     let gc = document.getElementById("gradeCounts");
-    if(gc) gc.innerHTML = gradeHtml;
+    if (gc) gc.innerHTML = gradeHtml;
 }
 
 // ========================================================
@@ -628,12 +641,12 @@ async function togglePaid(idx, month) {
     } else {
         s.fees[month] = "Paid";
         let now = new Date();
-        let dateString = now.toLocaleDateString('en-GB') + " - " + now.toLocaleTimeString('en-US', {hour: '2-digit', minute:'2-digit'});
+        let dateString = now.toLocaleDateString('en-GB') + " - " + now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
         s.paymentDates[month] = dateString;
-        
+
         let phone = cleanPhoneNumber(s.phone);
         if (phone) {
-            let receiptNo = "RCPT-" + Date.now().toString().slice(-6); 
+            let receiptNo = "RCPT-" + Date.now().toString().slice(-6);
             let msg = `━━━━━━━━━━━━━━━━━━━━\n🌟 *EXCELLENCE MATHS CLASS* 🌟\n━━━━━━━━━━━━━━━━━━━━\n*DATE:* ${dateString}\n*RECEIPT NO:* #${receiptNo}\n━━━━━━━━━━━━━━━━━━━━\n*NAME:* ${s.name}\n*GRADE:* ${s.grade || 'N/A'}\n*MONTH:* ${month}\n*FEE:* Rs. ${s.fee}.00\n━━━━━━━━━━━━━━━━━━━━\n*STATUS:* ✅ *SUCCESSFULLY PAID*\n━━━━━━━━━━━━━━━━━━━━\nස්තුතියි! පන්තියේදී හමුවෙමු.`;
             window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
         }
@@ -654,15 +667,15 @@ async function toggleExcused(idx, month) {
 function editStudent(idx) {
     let s = students[idx];
     document.getElementById("studentName").value = s.name;
-    document.getElementById("studentDOB").value = s.dob || s.birthday || ""; 
+    document.getElementById("studentDOB").value = s.dob || s.birthday || "";
     document.getElementById("parentPhone").value = s.phone;
-    document.getElementById("studentGrade").value = s.grade || ""; 
+    document.getElementById("studentGrade").value = s.grade || "";
     document.getElementById("group").value = s.group;
     document.getElementById("monthlyFee").value = s.fee;
     document.getElementById("editIdx").value = idx;
-    
-    document.getElementById("formTitle").innerText = "📝 Edit Student"; 
-    window.scrollTo(0,0); 
+
+    document.getElementById("formTitle").innerText = "📝 Edit Student";
+    window.scrollTo(0, 0);
 }
 
 async function addOrUpdateStudent() {
@@ -673,16 +686,16 @@ async function addOrUpdateStudent() {
     let group = document.getElementById("group").value;
     let fee = document.getElementById("monthlyFee").value;
     let editIdx = document.getElementById("editIdx").value;
-    
+
     let currentMonth = document.getElementById("monthSelect").value;
 
-    if(name === "" || phone === "") { alert("සම්පූර්ණ විස්තර ඇතුළත් කරන්න"); return; }
+    if (name === "" || phone === "") { alert("සම්පූර්ණ විස්තර ඇතුළත් කරන්න"); return; }
 
-    if(editIdx === "") {
-        students.push({ 
+    if (editIdx === "") {
+        students.push({
             name, phone, grade, group, fee, dob, birthday: dob,
-            joinedMonth: currentMonth, 
-            marks: {}, attendance: {}, fees: {} 
+            joinedMonth: currentMonth,
+            marks: {}, attendance: {}, fees: {}
         });
     } else {
         let existingJoinedMonth = students[editIdx].joinedMonth || currentMonth;
@@ -695,19 +708,19 @@ async function addOrUpdateStudent() {
         students[editIdx].group = group;
         students[editIdx].fee = fee;
         students[editIdx].joinedMonth = existingJoinedMonth;
-        
-        if(!students[editIdx].marks) students[editIdx].marks = {};
-        if(!students[editIdx].attendance) students[editIdx].attendance = {};
-        if(!students[editIdx].fees) students[editIdx].fees = {};
+
+        if (!students[editIdx].marks) students[editIdx].marks = {};
+        if (!students[editIdx].attendance) students[editIdx].attendance = {};
+        if (!students[editIdx].fees) students[editIdx].fees = {};
 
         document.getElementById("editIdx").value = "";
         document.getElementById("formTitle").innerText = "+ Add Student";
     }
-    
-    await saveData(); 
+
+    await saveData();
     renderStudents();
     checkBirthdays();
-    
+
     document.getElementById("studentName").value = "";
     document.getElementById("studentDOB").value = "";
     document.getElementById("parentPhone").value = "";
@@ -716,10 +729,10 @@ async function addOrUpdateStudent() {
 
 async function deleteStudent(idx) {
     let s = students[idx];
-    if(confirm(`ඔබට "${s.name}" ශිෂ්‍යයාව පද්ධතියෙන් ඉවත් කිරීමට අවශ්‍ය බව සහතිකද?`)) {
+    if (confirm(`ඔබට "${s.name}" ශිෂ්‍යයාව පද්ධතියෙන් ඉවත් කිරීමට අවශ්‍ය බව සහතිකද?`)) {
         students.splice(idx, 1);
-        await saveData(); 
-        renderStudents(); 
+        await saveData();
+        renderStudents();
         checkBirthdays();
     }
 }
@@ -733,11 +746,11 @@ function checkBirthdays() {
     let alertDiv = document.getElementById("birthdayAlert");
     if (!alertDiv) return;
 
-    let birthdaysToday = students.filter(s => {
+    let birthdaysToday = getActiveStudents().filter(s => {
         let bDay = s.birthday || s.dob || "";
         return bDay.includes(dateStr);
     });
-    
+
     if (birthdaysToday.length > 0) {
         let itemsHtml = birthdaysToday.map(s => {
             let sIdx = students.indexOf(s);
@@ -792,7 +805,7 @@ function sendSingleBirthdayWish(idx) {
 // ========================================================
 function exportToExcel() {
     let csvContent = "data:text/csv;charset=utf-8,\uFEFFName,Phone,Grade,Group,Monthly Fee\n";
-    students.forEach(s => {
+    getActiveStudents().forEach(s => {
         csvContent += `"${s.name}","${s.phone}","${s.grade}","${s.group}","${s.fee}"\n`;
     });
     const encodedUri = encodeURI(csvContent);
@@ -808,7 +821,7 @@ function exportJSONBackup() {
     let dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(students, null, 2));
     let downloadAnchor = document.createElement('a');
     downloadAnchor.setAttribute("href", dataStr);
-    downloadAnchor.setAttribute("download", `Class_Manager_Backup_${new Date().toISOString().slice(0,10)}.json`);
+    downloadAnchor.setAttribute("download", `Class_Manager_Backup_${new Date().toISOString().slice(0, 10)}.json`);
     document.body.appendChild(downloadAnchor);
     downloadAnchor.click();
     downloadAnchor.remove();
@@ -825,11 +838,12 @@ function importJSONBackup(event) {
             if (Array.isArray(importedData)) {
                 if (confirm("ඔබට තහවුරුද? දැනට ඇති Data සියල්ල වෙනුවට මෙම Backup එක Load වේ!")) {
                     students = importedData;
-                    await saveData(); 
-                    renderStudents(); 
-                    checkBirthdays(); 
+                    await saveData();
+                    renderStudents();
+                    checkBirthdays();
+                    if (typeof renderArchivedList === "function") renderArchivedList();
                     alert("Data successfully restored! (දත්ත සාර්ථකව Restore කරන ලදී!)");
-                    event.target.value = ""; 
+                    event.target.value = "";
                 }
             } else {
                 alert("Invalid data format. Please upload a valid Backup JSON.");
@@ -845,14 +859,14 @@ function importJSONBackup(event) {
 function downloadReportCard(idx, month) {
     let s = students[idx];
     let score = s.marks?.[month] || 0;
-    
-    let attendanceArray = s.attendance?.[month] || ["-","-","-","-"];
+
+    let attendanceArray = s.attendance?.[month] || ["-", "-", "-", "-"];
     let presentCount = attendanceArray.filter(a => a === "P").length;
-    
-    let sameGradeStudents = students.filter(st => st.grade === s.grade);
+
+    let sameGradeStudents = getActiveStudents().filter(st => st.grade === s.grade);
     let rankedInGrade = [...sameGradeStudents].sort((a, b) => (b.marks?.[month] || 0) - (a.marks?.[month] || 0));
     let rank = rankedInGrade.findIndex(rs => rs.name === s.name) + 1;
-    
+
     let printDiv = document.createElement("div");
     printDiv.style.padding = "30px";
     printDiv.style.fontFamily = "sans-serif";
@@ -894,15 +908,15 @@ function downloadReportCard(idx, month) {
             <p><b>Thilina Sir (Signature)</b></p>
         </div>
     `;
-    
+
     let opt = {
-        margin:        10,
-        filename:      `${s.name}_${month}_Report.pdf`,
-        image:         { type: 'jpeg', quality: 0.98 },
-        html2canvas:   { scale: 2 },
-        jsPDF:         { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        margin: 10,
+        filename: `${s.name}_${month}_Report.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2 },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
     };
-    
+
     html2pdf().set(opt).from(printDiv).save();
 }
 
@@ -913,12 +927,152 @@ function copyToClipboard(encodedMsg) {
 function toggleDarkMode() {
     document.body.classList.toggle("dark-mode");
     const btn = document.querySelector(".dark-mode-toggle");
-    
+
     if (document.body.classList.contains("dark-mode")) {
-        btn.innerText = "☀️"; 
+        btn.innerText = "☀️";
         localStorage.setItem("theme", "dark");
     } else {
-        btn.innerText = "🌙"; 
+        btn.innerText = "🌙";
         localStorage.setItem("theme", "light");
     }
+}
+
+// ========================================================
+// 🎓 BULK GRADE PROMOTION & ARCHIVE SYSTEM
+// ========================================================
+async function promoteAllGrades() {
+    if (!Array.isArray(students) || students.length === 0) {
+        alert("සිසුන්ගේ දත්ත හමු නොවීය.");
+        return;
+    }
+
+    const promotionRules = {
+        "Grade 6":  { nextGrade: "Grade 7",  inputId: "feeGrade7" },
+        "Grade 7":  { nextGrade: "Grade 8",  inputId: "feeGrade8" },
+        "Grade 8":  { nextGrade: "Grade 9",  inputId: "feeGrade9" },
+        "Grade 9":  { nextGrade: "Grade 10", inputId: "feeGrade10" },
+        "Grade 10": { nextGrade: "Grade 11", inputId: "feeGrade11" }
+    };
+
+    const candidates = students.filter(s => !s.archived && Boolean(promotionRules[(s.grade || "").trim()]));
+    if (candidates.length === 0) {
+        alert("මාරු කිරීමට ගැලපෙන Grade දත්ත හමු නොවීය.");
+        return;
+    }
+
+    if (!confirm(`සිසුන් ${candidates.length} දෙනෙකු ඊළඟ ශ්‍රේණිවලට මාරු කර ගාස්තු යාවත්කාලීන කරන්නද?`)) {
+        return;
+    }
+
+    const backupSnapshot = JSON.stringify(students);
+    localStorage.setItem("class_manager_pre_promote_backup", backupSnapshot);
+
+    let promotedCount = 0;
+    students.forEach(student => {
+        if (student.archived) return;
+
+        const currentGrade = (student.grade || "").trim();
+        const rule = promotionRules[currentGrade];
+        if (!rule) return;
+
+        const inputEl = document.getElementById(rule.inputId);
+        const rawFee = inputEl ? inputEl.value.trim() : "";
+        const nextFee = rawFee !== "" ? rawFee : (student.fee ?? "");
+
+        if (typeof student.group === "string" && student.group.includes(currentGrade)) {
+            student.group = student.group.replaceAll(currentGrade, rule.nextGrade);
+        }
+
+        student.grade = rule.nextGrade;
+        student.fee = String(nextFee);
+        promotedCount++;
+    });
+
+    await saveData();
+    renderStudents();
+    renderArchivedList();
+    alert(`සාර්ථකයි! සිසුන් ${promotedCount} දෙනෙක් update වුණා.`);
+}
+
+async function archiveGrade11Students() {
+    if (!Array.isArray(students) || students.length === 0) return;
+
+    const grade11Active = students.filter(s => !s.archived && (s.grade || "").trim() === "Grade 11");
+    if (grade11Active.length === 0) {
+        alert("Archive කිරීමට active Grade 11 සිසුන් නැත.");
+        return;
+    }
+
+    if (!confirm(`Grade 11 සිසුන් ${grade11Active.length} දෙනෙක් Passed / Archived ලෙස වෙන් කරන්නද?`)) return;
+
+    const yearLabel = new Date().getFullYear();
+    grade11Active.forEach(s => {
+        s.archived = true;
+        s.archivedYear = yearLabel;
+    });
+
+    await saveData();
+    renderStudents();
+    renderArchivedList();
+    alert(`සිසුන් ${grade11Active.length} දෙනෙක් Archive කරන ලදී.`);
+}
+
+async function unarchiveStudent(index) {
+    if (!students[index]) return;
+    delete students[index].archived;
+    delete students[index].archivedYear;
+
+    await saveData();
+    renderStudents();
+    renderArchivedList();
+}
+
+function toggleArchivedList() {
+    const box = document.getElementById("archivedListBox");
+    if (!box) return;
+    box.style.display = (box.style.display === "none") ? "block" : "none";
+    renderArchivedList();
+}
+
+function renderArchivedList() {
+    const countEl = document.getElementById("archivedCount");
+    const box = document.getElementById("archivedListBox");
+    if (!Array.isArray(students)) return;
+
+    const archivedItems = students
+        .map((s, idx) => ({ s, idx }))
+        .filter(item => item.s.archived);
+
+    if (countEl) countEl.innerText = archivedItems.length;
+    if (!box) return;
+
+    if (archivedItems.length === 0) {
+        box.innerHTML = `<p style="font-size:13px; color:var(--text-muted);">Archived සිසුන් කිසිවෙකු නැත.</p>`;
+        return;
+    }
+
+    box.innerHTML = archivedItems.map(({ s, idx }) => `
+        <div class="student-card" style="opacity:0.9;">
+            <h3>${s.name || "Unnamed"} <span>Archived ${s.archivedYear || ""}</span></h3>
+            <small>Grade: ${s.grade || "-"} | Group: ${s.group || "-"} | Phone: ${s.phone || "-"}</small>
+            <button type="button" onclick="unarchiveStudent(${idx})" style="width:auto; padding:8px 14px; font-size:13px; background:#16a34a;">
+                ♻️ Restore to Active
+            </button>
+        </div>
+    `).join("");
+}
+
+async function restorePrePromoteBackup() {
+    const saved = localStorage.getItem("class_manager_pre_promote_backup");
+    if (!saved) {
+        alert("Undo කිරීමට backup එකක් සොයාගත නොහැක.");
+        return;
+    }
+    if (!confirm("Promote කිරීමට පෙර තිබූ data නැවත restore කරන්නද?")) return;
+
+    students = JSON.parse(saved);
+    await saveData();
+    renderStudents();
+    renderArchivedList();
+    alert("පෙර තිබූ දත්ත නැවත restore කරන ලදී.");
 }
