@@ -1,22 +1,22 @@
 /* ========================================================
-   1. ROOT VARIABLES & BASE (අලුත් Dashboard Theme එක)
+   1. ROOT VARIABLES (අලුත් Modern Indigo/Purple Theme)
    ======================================================== */
 :root {
   --bg-outer: #ecebf7;
   --bg-app: #f7f7fb;
   --surface: #ffffff;
-  --primary: #2d268c;       /* Deep Indigo Sidebar */
+  --primary: #2d268c;       /* Deep Indigo */
   --primary-dark: #211b6e;
   --accent-blue: #3498db;
-  --accent-orange: #f59e0b;
-  --accent-red: #ef4444;
   --accent-green: #10b981;
+  --accent-red: #e74c3c;
+  --accent-orange: #f59e0b;
   --text-main: #1f2440;
   --text-muted: #7f85a3;
   --border-soft: #e6e7f2;
-  --radius-lg: 24px;
-  --radius-md: 18px;
-  --radius-sm: 12px;
+  --radius-lg: 20px;
+  --radius-md: 16px;
+  --radius-sm: 10px;
   --shadow-card: 0 10px 25px rgba(45, 38, 140, 0.06);
 }
 
@@ -24,18 +24,18 @@
   box-sizing: border-box;
 }
 
+/* --- මුළු පිටුවේම පෙනුම --- */
 body {
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
   background-color: var(--bg-outer);
-  color: var(--text-main);
   margin: 0;
   padding: 16px;
-  min-height: 100vh;
+  color: var(--text-main);
   transition: background-color 0.3s, color 0.3s;
 }
 
 /* ========================================================
-   2. NEW DASHBOARD SHELL (Sidebar + Center + Right Panel)
+   2. NEW DASHBOARD SHELL (Sidebar + Main + Right Panel)
    ======================================================== */
 .app-shell {
   max-width: 1440px;
@@ -49,7 +49,6 @@ body {
   overflow: hidden;
 }
 
-/* Left Sidebar */
 .sidebar {
   background: var(--primary);
   color: #fff;
@@ -108,7 +107,6 @@ body {
   background: rgba(255, 255, 255, 0.08);
 }
 
-/* Curved Active Tab Effect */
 .nav-btn.active {
   background: var(--bg-app);
   color: var(--primary);
@@ -142,7 +140,6 @@ body {
   padding-right: 18px;
 }
 
-/* Center Main Area */
 .main-content {
   padding: 24px 26px;
   overflow-y: auto;
@@ -187,7 +184,6 @@ body {
   white-space: nowrap;
 }
 
-/* 4 Top Stat Cards */
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -246,7 +242,6 @@ body {
   margin-bottom: 20px;
 }
 
-/* Right Panel */
 .right-panel {
   background: #f2f1fa;
   padding: 24px 20px;
@@ -311,8 +306,9 @@ body {
 .q-blue { background: #eff6ff; border-color: #dbeafe; }
 
 /* ========================================================
-   3. YOUR EXISTING FUNCTIONAL CLASSES (රැකගත් කොටස්)
+   3. CARD, INPUTS & BUTTONS (Upgraded from your original)
    ======================================================== */
+/* --- Card එකක පෙනුම --- */
 .card {
   background: var(--surface);
   padding: 20px;
@@ -322,21 +318,27 @@ body {
   border: 1px solid var(--border-soft);
 }
 
-.card h3 {
-  font-size: 1rem;
-  margin: 0 0 14px 0;
-  color: var(--text-main);
-}
-
+/* --- Inputs & Buttons --- */
 input, select {
   width: 100%;
   padding: 11px 12px;
   margin: 8px 0;
   border: 1px solid var(--border-soft);
   border-radius: var(--radius-sm);
+  box-sizing: border-box;
   background-color: #fff;
   color: var(--text-main);
   font-size: 14px;
+}
+
+select {
+  height: 42px;
+}
+
+input:focus, select:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(45, 38, 140, 0.12);
 }
 
 button {
@@ -355,7 +357,7 @@ button:hover {
   background-color: var(--primary-dark);
 }
 
-/* Student Card */
+/* --- ළමයින්ගේ ලිස්ට් එකේ කාඩ් එක --- */
 .student-card {
   background: var(--surface);
   padding: 16px;
@@ -373,12 +375,14 @@ button:hover {
   align-items: center;
   justify-content: flex-start;
   gap: 6px;
+  flex-wrap: wrap;
 }
 
+/* --- Grade එක පෙන්වන ලේබල් එක --- */
 .student-card h3 span {
   background-color: #ecebf7;
   color: var(--primary);
-  padding: 2px 8px;
+  padding: 3px 9px;
   border-radius: 6px;
   font-size: 11px;
   margin-left: 8px;
@@ -392,7 +396,7 @@ button:hover {
   margin-bottom: 10px;
 }
 
-/* Attendance Buttons (P/A/-) */
+/* --- පැමිණීම සටහන් කරන බට්න් (P/A/-) --- */
 .att-btn {
   width: 42px;
   height: 42px;
@@ -420,7 +424,7 @@ button:hover {
   border-color: #e74c3c !important;
 }
 
-/* WhatsApp Button */
+/* --- WhatsApp බට්න් වර්ග --- */
 .wa-btn {
   background-color: #25D366;
   margin-top: 8px;
@@ -431,7 +435,7 @@ button:hover {
   background-color: #1ebc57;
 }
 
-/* Pending Payments Section */
+/* --- Pending Payments Section (රතු බොක්ස් එක) --- */
 #pendingSection {
   background-color: #fff5f5;
   border: 1px solid #ffdada;
@@ -452,15 +456,15 @@ button:hover {
   margin: 10px 0;
 }
 
-/* Old Stat Box & Grade Counts */
 .stat-box {
   background: var(--surface);
-  padding: 12px;
+  padding: 14px 12px;
   border-radius: var(--radius-sm);
   text-align: center;
   flex: 1;
-  min-width: 100px;
+  min-width: 110px;
   box-shadow: var(--shadow-card);
+  border: 1px solid var(--border-soft);
   border-top: 3px solid var(--primary);
 }
 
@@ -477,15 +481,26 @@ button:hover {
   transition: all 0.3s ease;
 }
 
-/* Old Modern Header Support */
+/* ========================================================
+   4. MODERN HEADER (ඔබේ දැනට තියෙන Header එකට)
+   ======================================================== */
 .main-header {
+  background: var(--surface);
+  border-radius: var(--radius-md);
+  padding: 14px 20px;
+  margin-bottom: 18px;
+  box-shadow: var(--shadow-card);
+  border: 1px solid var(--border-soft);
   transition: background-color 0.3s, border-color 0.3s;
 }
 
 .main-header .navbar button {
   width: auto;
+  background: transparent;
+  color: var(--text-muted);
   transition: all 0.2s ease;
   border-radius: 8px;
+  padding: 9px 14px;
 }
 
 .main-header .navbar button:hover {
@@ -494,7 +509,7 @@ button:hover {
 }
 
 /* ========================================================
-   4. DARK MODE STYLES (අලුත් සහ පරණ දෙකම ඇතුළත්ව)
+   5. DARK MODE STYLES (අලුත් සහ පරණ දෙකම ඇතුළත්ව)
    ======================================================== */
 body.dark-mode {
   background-color: #0f1020;
@@ -512,7 +527,7 @@ body.dark-mode .sidebar {
 
 body.dark-mode .nav-btn.active {
   background: #16182c;
-  color: #fff;
+  color: #ffffff;
 }
 
 body.dark-mode .nav-btn.active::before {
@@ -540,11 +555,6 @@ body.dark-mode .quick-tile {
 
 body.dark-mode .stat-card.highlight {
   background: #362ea8;
-}
-
-body.dark-mode .card h3,
-body.dark-mode .stat-value {
-  color: #ffffff;
 }
 
 body.dark-mode input,
@@ -601,6 +611,8 @@ body.dark-mode #pendingDisplay div {
 body.dark-mode #pendingDisplay pre {
   color: #ecf0f1 !important;
   background-color: #181a2e !important;
+  padding: 12px;
+  border-radius: 8px;
   border: 1px solid #444;
 }
 
@@ -628,7 +640,7 @@ body.dark-mode .dark-mode-toggle {
 }
 
 /* ========================================================
-   5. RESPONSIVE (Tablet & Mobile)
+   6. RESPONSIVE (Tablet & Mobile)
    ======================================================== */
 @media (max-width: 1180px) {
   .app-shell {
@@ -680,7 +692,7 @@ body.dark-mode .dark-mode-toggle {
     font-size: 12px;
   }
   .card {
-    padding: 14px;
+    padding: 12px;
   }
   .main-header {
     flex-direction: column;
