@@ -1,23 +1,25 @@
 /* ========================================================
-   1. ROOT VARIABLES (අලුත් Modern Indigo/Purple Theme)
+   1. EYE-FRIENDLY COLOR PALETTE (Soft Slate & Indigo)
    ======================================================== */
 :root {
-  --bg-outer: #ecebf7;
-  --bg-app: #f7f7fb;
-  --surface: #ffffff;
-  --primary: #2d268c;       /* Deep Indigo */
-  --primary-dark: #211b6e;
-  --accent-blue: #3498db;
-  --accent-green: #10b981;
-  --accent-red: #e74c3c;
-  --accent-orange: #f59e0b;
-  --text-main: #1f2440;
-  --text-muted: #7f85a3;
-  --border-soft: #e6e7f2;
+  --bg-outer: #e9edf5;        /* Soft cool gray-blue background */
+  --bg-app: #f4f6fb;          /* Main canvas - easy on the eyes */
+  --surface: #ffffff;         /* Clean white cards */
+  --primary: #3730a3;         /* Calm Deep Indigo */
+  --primary-dark: #2e288a;
+  --primary-soft: #eef2ff;    /* Very light indigo tint */
+  --accent-green: #16a34a;    /* Soft Emerald Green */
+  --accent-green-hover: #15803d;
+  --accent-amber: #d97706;    /* Warm Amber */
+  --accent-red: #dc2626;      /* Soft Crimson Red */
+  --accent-purple: #7c3aed;
+  --text-main: #1e293b;       /* Deep Slate (softer than pure black) */
+  --text-muted: #64748b;      /* Slate Gray */
+  --border-soft: #e2e8f0;
   --radius-lg: 20px;
   --radius-md: 16px;
   --radius-sm: 10px;
-  --shadow-card: 0 10px 25px rgba(45, 38, 140, 0.06);
+  --shadow-card: 0 8px 24px rgba(15, 23, 42, 0.05);
 }
 
 * {
@@ -35,7 +37,7 @@ body {
 }
 
 /* ========================================================
-   2. NEW DASHBOARD SHELL (Sidebar + Main + Right Panel)
+   2. DASHBOARD SHELL (Sidebar + Main + Right Panel)
    ======================================================== */
 .app-shell {
   max-width: 1440px;
@@ -43,15 +45,16 @@ body {
   min-height: calc(100vh - 32px);
   background: var(--bg-app);
   border-radius: var(--radius-lg);
-  box-shadow: 0 20px 50px rgba(45, 38, 140, 0.12);
+  box-shadow: 0 18px 45px rgba(15, 23, 42, 0.08);
   display: grid;
   grid-template-columns: 230px 1fr 290px;
   overflow: hidden;
 }
 
+/* Left Sidebar */
 .sidebar {
-  background: var(--primary);
-  color: #fff;
+  background: linear-gradient(180deg, #312e81 0%, #272368 100%);
+  color: #f8fafc;
   padding: 28px 0 24px 18px;
   display: flex;
   flex-direction: column;
@@ -71,7 +74,7 @@ body {
   width: 38px;
   height: 38px;
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.14);
   display: grid;
   place-items: center;
   font-size: 1.1rem;
@@ -83,11 +86,13 @@ body {
   gap: 6px;
 }
 
-.nav-btn {
+/* Fixed: Clear, readable sidebar buttons */
+.nav-btn,
+.sidebar .navbar button {
   appearance: none;
   border: none;
-  background: transparent;
-  color: rgba(255, 255, 255, 0.78);
+  background: transparent !important;
+  color: #e2e8f0 !important;
   text-align: left;
   padding: 13px 18px;
   border-radius: 26px 0 0 26px;
@@ -97,19 +102,22 @@ body {
   display: flex;
   align-items: center;
   gap: 12px;
-  width: 100%;
+  width: 100% !important;
   transition: all 0.2s ease;
   position: relative;
 }
 
-.nav-btn:hover {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.08);
+.nav-btn:hover,
+.sidebar .navbar button:hover {
+  color: #ffffff !important;
+  background: rgba(255, 255, 255, 0.12) !important;
 }
 
-.nav-btn.active {
-  background: var(--bg-app);
-  color: var(--primary);
+/* Active Tab with clean cutout */
+.nav-btn.active,
+.sidebar .navbar button.active {
+  background: var(--bg-app) !important;
+  color: var(--primary) !important;
   font-weight: 700;
 }
 
@@ -140,6 +148,7 @@ body {
   padding-right: 18px;
 }
 
+/* Center Main Content */
 .main-content {
   padding: 24px 26px;
   overflow-y: auto;
@@ -184,6 +193,7 @@ body {
   white-space: nowrap;
 }
 
+/* Top Stat Cards */
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -197,16 +207,17 @@ body {
   padding: 18px;
   box-shadow: var(--shadow-card);
   border: 1px solid var(--border-soft);
-  transition: transform 0.2s ease;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .stat-card:hover {
   transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
 }
 
 .stat-card.highlight {
-  background: var(--primary);
-  color: #fff;
+  background: linear-gradient(135deg, #3730a3 0%, #4f46e5 100%);
+  color: #ffffff;
   border-color: transparent;
 }
 
@@ -214,15 +225,21 @@ body {
   font-size: 0.82rem;
   color: var(--text-muted);
   margin-bottom: 10px;
+  font-weight: 500;
 }
 
 .stat-card.highlight .stat-label {
-  color: rgba(255, 255, 255, 0.8);
+  color: rgba(255, 255, 255, 0.85);
 }
 
 .stat-value {
-  font-size: 1.55rem;
+  font-size: 1.5rem;
   font-weight: 700;
+  color: var(--text-main);
+}
+
+.stat-card.highlight .stat-value {
+  color: #ffffff;
 }
 
 .stat-sub {
@@ -232,18 +249,12 @@ body {
 }
 
 .stat-card.highlight .stat-sub {
-  color: rgba(255, 255, 255, 0.75);
+  color: rgba(255, 255, 255, 0.8);
 }
 
-.middle-grid {
-  display: grid;
-  grid-template-columns: 1fr 1.2fr;
-  gap: 16px;
-  margin-bottom: 20px;
-}
-
+/* Right Panel */
 .right-panel {
-  background: #f2f1fa;
+  background: #edf0f7;
   padding: 24px 20px;
   border-left: 1px solid var(--border-soft);
   display: flex;
@@ -260,13 +271,13 @@ body {
   width: 68px;
   height: 68px;
   border-radius: 50%;
-  background: var(--primary);
+  background: linear-gradient(135deg, #3730a3 0%, #4f46e5 100%);
   color: #fff;
   display: grid;
   place-items: center;
   font-size: 1.6rem;
   margin: 0 auto 12px;
-  box-shadow: 0 8px 18px rgba(45, 38, 140, 0.25);
+  box-shadow: 0 8px 18px rgba(55, 48, 163, 0.25);
 }
 
 .quick-grid {
@@ -300,15 +311,14 @@ body {
   display: block;
 }
 
-.q-pink { background: #fff1f2; border-color: #ffe4e6; }
-.q-green { background: #ecfdf5; border-color: #d1fae5; }
-.q-amber { background: #fffbeb; border-color: #fef3c7; }
-.q-blue { background: #eff6ff; border-color: #dbeafe; }
+.q-pink  { background: #fdf2f8; border-color: #fce7f3; color: #9d174d; }
+.q-green { background: #f0fdf4; border-color: #dcfce7; color: #166534; }
+.q-amber { background: #fffbeb; border-color: #fef3c7; color: #92400e; }
+.q-blue  { background: #eef2ff; border-color: #e0e7ff; color: #3730a3; }
 
 /* ========================================================
-   3. CARD, INPUTS & BUTTONS (Upgraded from your original)
+   3. CARDS, INPUTS & BUTTONS
    ======================================================== */
-/* --- Card එකක පෙනුම --- */
 .card {
   background: var(--surface);
   padding: 20px;
@@ -318,27 +328,34 @@ body {
   border: 1px solid var(--border-soft);
 }
 
-/* --- Inputs & Buttons --- */
-input, select {
+.card h3 {
+  font-size: 1rem;
+  margin: 0 0 14px 0;
+  color: var(--text-main);
+}
+
+input, select, textarea {
   width: 100%;
   padding: 11px 12px;
   margin: 8px 0;
   border: 1px solid var(--border-soft);
   border-radius: var(--radius-sm);
   box-sizing: border-box;
-  background-color: #fff;
+  background-color: #f8fafc;
   color: var(--text-main);
   font-size: 14px;
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
 
 select {
   height: 42px;
 }
 
-input:focus, select:focus {
+input:focus, select:focus, textarea:focus {
   outline: none;
+  background-color: #ffffff;
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(45, 38, 140, 0.12);
+  box-shadow: 0 0 0 3px rgba(55, 48, 163, 0.12);
 }
 
 button {
@@ -348,29 +365,29 @@ button {
   color: white;
   border: none;
   border-radius: var(--radius-sm);
-  font-weight: bold;
+  font-weight: 600;
   cursor: pointer;
-  transition: 0.2s;
+  transition: background-color 0.2s, transform 0.1s;
 }
 
 button:hover {
   background-color: var(--primary-dark);
 }
 
-/* --- ළමයින්ගේ ලිස්ට් එකේ කාඩ් එක --- */
+/* --- Student Card --- */
 .student-card {
   background: var(--surface);
   padding: 16px;
   border-radius: var(--radius-md);
   margin-bottom: 12px;
   border: 1px solid var(--border-soft);
-  border-left: 6px solid var(--primary);
+  border-left: 5px solid var(--primary);
   box-shadow: var(--shadow-card);
 }
 
 .student-card h3 {
   margin: 0 0 6px 0;
-  font-size: 17px;
+  font-size: 16.5px;
   display: flex;
   align-items: center;
   justify-content: flex-start;
@@ -378,16 +395,15 @@ button:hover {
   flex-wrap: wrap;
 }
 
-/* --- Grade එක පෙන්වන ලේබල් එක --- */
 .student-card h3 span {
-  background-color: #ecebf7;
+  background-color: var(--primary-soft);
   color: var(--primary);
   padding: 3px 9px;
   border-radius: 6px;
   font-size: 11px;
-  margin-left: 8px;
+  margin-left: 6px;
   font-weight: 600;
-  border: 1px solid #d7d5ee;
+  border: 1px solid #c7d2fe;
 }
 
 .student-card small {
@@ -396,7 +412,7 @@ button:hover {
   margin-bottom: 10px;
 }
 
-/* --- පැමිණීම සටහන් කරන බට්න් (P/A/-) --- */
+/* --- Attendance Buttons (P/A/-) --- */
 .att-btn {
   width: 42px;
   height: 42px;
@@ -404,53 +420,53 @@ button:hover {
   margin-right: 5px;
   border-radius: 8px;
   border: 1px solid var(--border-soft);
-  background: #f9f9fc;
+  background: #f8fafc;
   color: var(--text-main);
 }
 
 .att-btn:hover {
-  background: #ecebf7;
+  background: var(--primary-soft);
 }
 
 .present {
-  background-color: #27ae60 !important;
+  background-color: var(--accent-green) !important;
   color: white !important;
-  border-color: #27ae60 !important;
+  border-color: var(--accent-green) !important;
 }
 
 .absent {
-  background-color: #e74c3c !important;
+  background-color: var(--accent-red) !important;
   color: white !important;
-  border-color: #e74c3c !important;
+  border-color: var(--accent-red) !important;
 }
 
-/* --- WhatsApp බට්න් වර්ග --- */
+/* --- WhatsApp Button --- */
 .wa-btn {
-  background-color: #25D366;
+  background-color: var(--accent-green);
   margin-top: 8px;
   font-size: 14px;
 }
 
 .wa-btn:hover {
-  background-color: #1ebc57;
+  background-color: var(--accent-green-hover);
 }
 
-/* --- Pending Payments Section (රතු බොක්ස් එක) --- */
+/* --- Pending Payments Section --- */
 #pendingSection {
-  background-color: #fff5f5;
-  border: 1px solid #ffdada;
+  background-color: #fef2f2;
+  border: 1px solid #fecaca;
   border-radius: var(--radius-md);
   padding: 16px;
 }
 
 #pendingDisplay pre {
-  color: #2c3e50 !important;
-  background-color: #f9f9f9 !important;
+  color: #334155 !important;
+  background-color: #ffffff !important;
   font-weight: 500;
   white-space: pre-wrap;
   padding: 12px;
   border-radius: 10px;
-  border: 1px solid #ffdada;
+  border: 1px solid #fecaca;
   font-size: 13px;
   line-height: 1.5;
   margin: 10px 0;
@@ -469,178 +485,151 @@ button:hover {
 }
 
 #gradeCounts span {
-  background: #ecebf7;
+  background: var(--primary-soft);
   color: var(--primary);
-  padding: 3px 9px;
-  border-radius: 6px;
-  font-weight: bold;
-  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 11.5px;
+  border: 1px solid #c7d2fe;
 }
 
 .nav-section {
   transition: all 0.3s ease;
 }
 
-/* ========================================================
-   4. MODERN HEADER (ඔබේ දැනට තියෙන Header එකට)
-   ======================================================== */
 .main-header {
   background: var(--surface);
   border-radius: var(--radius-md);
-  padding: 14px 20px;
+  padding: 12px 18px;
   margin-bottom: 18px;
   box-shadow: var(--shadow-card);
   border: 1px solid var(--border-soft);
-  transition: background-color 0.3s, border-color 0.3s;
 }
 
-.main-header .navbar button {
-  width: auto;
-  background: transparent;
-  color: var(--text-muted);
-  transition: all 0.2s ease;
-  border-radius: 8px;
-  padding: 9px 14px;
-}
-
-.main-header .navbar button:hover {
-  background-color: #ecebf7 !important;
-  color: var(--primary) !important;
+.dark-mode-toggle {
+  background: #f1f5f9 !important;
+  border: 1px solid var(--border-soft) !important;
+  color: var(--text-main) !important;
 }
 
 /* ========================================================
-   5. DARK MODE STYLES (අලුත් සහ පරණ දෙකම ඇතුළත්ව)
+   4. EYE-FRIENDLY DARK MODE (Deep Slate Theme)
    ======================================================== */
 body.dark-mode {
-  background-color: #0f1020;
-  color: #f1f2f9;
+  background-color: #0b1120;
+  color: #e2e8f0;
 }
 
 body.dark-mode .app-shell {
-  background: #16182c;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+  background: #0f172a;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
 }
 
 body.dark-mode .sidebar {
-  background: #1b1752;
+  background: linear-gradient(180deg, #1e1b4b 0%, #17153b 100%);
 }
 
-body.dark-mode .nav-btn.active {
-  background: #16182c;
-  color: #ffffff;
+body.dark-mode .nav-btn.active,
+body.dark-mode .sidebar .navbar button.active {
+  background: #0f172a !important;
+  color: #a5b4fc !important;
 }
 
 body.dark-mode .nav-btn.active::before {
-  box-shadow: 8px 8px 0 8px #16182c;
+  box-shadow: 8px 8px 0 8px #0f172a;
 }
 
 body.dark-mode .nav-btn.active::after {
-  box-shadow: 8px -8px 0 8px #16182c;
+  box-shadow: 8px -8px 0 8px #0f172a;
 }
 
 body.dark-mode .right-panel {
-  background: #131526;
-  border-left-color: #262946;
+  background: #0c1322;
+  border-left-color: #1e293b;
 }
 
 body.dark-mode .card,
 body.dark-mode .stat-card,
 body.dark-mode .search-box,
-body.dark-mode .quick-tile {
-  background-color: #1f223b;
-  color: #f1f2f9;
-  border-color: #2d3154;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+body.dark-mode .quick-tile,
+body.dark-mode .main-header {
+  background-color: #1e293b !important;
+  color: #e2e8f0;
+  border-color: #334155 !important;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
 }
 
 body.dark-mode .stat-card.highlight {
-  background: #362ea8;
+  background: linear-gradient(135deg, #3730a3 0%, #4f46e5 100%) !important;
+}
+
+body.dark-mode .card h3,
+body.dark-mode .stat-value {
+  color: #f8fafc;
+}
+
+body.dark-mode .stat-label,
+body.dark-mode .stat-sub,
+body.dark-mode .date-pill {
+  color: #94a3b8;
 }
 
 body.dark-mode input,
-body.dark-mode select {
-  background-color: #252847;
-  color: #ffffff;
-  border: 1px solid #393d66;
+body.dark-mode select,
+body.dark-mode textarea {
+  background-color: #0f172a;
+  color: #f1f5f9;
+  border-color: #334155;
 }
 
 body.dark-mode .student-card {
-  background-color: #1f223b;
-  border-color: #2d3154;
-  border-left-color: #5b52e0;
+  background-color: #1e293b;
+  border-color: #334155;
+  border-left-color: #6366f1;
 }
 
-body.dark-mode .student-card h3 span {
-  background-color: #2e2a66;
-  color: #c7c4ff;
-  border-color: #423c8f;
+body.dark-mode .student-card h3 span,
+body.dark-mode #gradeCounts span {
+  background-color: #312e81;
+  color: #c7d2fe;
+  border-color: #4338ca;
 }
 
-body.dark-mode .stat-box {
-  background: #1f223b;
-  border-color: #2d3154;
-}
-
-body.dark-mode .stat-box b {
-  color: #ecf0f1 !important;
-}
-
-body.dark-mode .stat-box small,
-body.dark-mode .stat-label,
-body.dark-mode .stat-sub {
-  color: #9ca3c9;
+body.dark-mode .att-btn {
+  background: #0f172a;
+  color: #e2e8f0;
+  border-color: #334155;
 }
 
 body.dark-mode #pendingSection {
-  background-color: #2c1a1a;
-  border-color: #e74c3c;
+  background-color: #2c1517;
+  border-color: #7f1d1d;
 }
 
 body.dark-mode #pendingSection h3 {
-  color: #ff7675;
-}
-
-body.dark-mode #pendingDisplay {
-  color: #ffffff;
-}
-
-body.dark-mode #pendingDisplay div {
-  border-bottom: 1px solid #444;
+  color: #fca5a5;
 }
 
 body.dark-mode #pendingDisplay pre {
-  color: #ecf0f1 !important;
-  background-color: #181a2e !important;
-  padding: 12px;
-  border-radius: 8px;
-  border: 1px solid #444;
-}
-
-body.dark-mode .main-header {
-  background: #1f223b !important;
-  border-bottom: 1px solid #2d3154 !important;
-}
-
-body.dark-mode .main-header .header-left span {
-  color: #ffffff !important;
-}
-
-body.dark-mode .main-header .navbar button {
-  color: #9ca3c9 !important;
-}
-
-body.dark-mode .main-header .navbar button:hover {
-  background-color: #2b2f4f !important;
-  color: #ffffff !important;
+  color: #e2e8f0 !important;
+  background-color: #0f172a !important;
+  border-color: #7f1d1d;
 }
 
 body.dark-mode .dark-mode-toggle {
-  background: #252847 !important;
-  border-color: #393d66 !important;
+  background: #0f172a !important;
+  border-color: #334155 !important;
+  color: #fbbf24 !important;
 }
 
+body.dark-mode .q-pink  { background: #3b1d2e; border-color: #5b2844; color: #fbcfe8; }
+body.dark-mode .q-green { background: #132a22; border-color: #1f4b3a; color: #bbf7d0; }
+body.dark-mode .q-amber { background: #332712; border-color: #5c451c; color: #fde68a; }
+body.dark-mode .q-blue  { background: #1e2348; border-color: #313a73; color: #c7d2fe; }
+
 /* ========================================================
-   6. RESPONSIVE (Tablet & Mobile)
+   5. RESPONSIVE (Tablet & Mobile)
    ======================================================== */
 @media (max-width: 1180px) {
   .app-shell {
@@ -654,52 +643,28 @@ body.dark-mode .dark-mode-toggle {
 }
 
 @media (max-width: 780px) {
-  body {
-    padding: 8px;
-  }
-  .app-shell {
-    grid-template-columns: 1fr;
-  }
-  .sidebar {
-    padding: 16px;
-  }
+  body { padding: 8px; }
+  .app-shell { grid-template-columns: 1fr; }
+  .sidebar { padding: 16px; }
   .nav-list {
     flex-direction: row;
     overflow-x: auto;
     padding-bottom: 6px;
   }
-  .nav-btn {
+  .nav-btn,
+  .sidebar .navbar button {
     border-radius: 999px;
     white-space: nowrap;
-    width: auto;
+    width: auto !important;
   }
   .nav-btn.active::before,
   .nav-btn.active::after {
     display: none;
   }
-  .stats-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .middle-grid {
-    grid-template-columns: 1fr;
-  }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
 @media (max-width: 480px) {
-  .att-btn {
-    width: 38px;
-    height: 38px;
-    font-size: 12px;
-  }
-  .card {
-    padding: 12px;
-  }
-  .main-header {
-    flex-direction: column;
-    gap: 15px;
-    text-align: center;
-  }
-  .main-header .navbar {
-    justify-content: center;
-  }
+  .att-btn { width: 38px; height: 38px; font-size: 12px; }
+  .card { padding: 14px; }
 }
