@@ -11,52 +11,116 @@
 </head>
 <body>
 
-    <div id="mainContent" style="display:block;">
-        
-        <!-- Navigation Bar -->
-        <header class="main-header" style="display: flex; justify-content: space-between; align-items: center; background: #ffffff; padding: 15px 20px; border-radius: 8px; margin-bottom: 20px; border-bottom: 1px solid #e5e7eb; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
-            <div class="header-left">
-                <a href="#" style="text-decoration: none; display: flex; flex-direction: column;">
-                    <span style="font-size: 20px; font-weight: 700; color: #111827; letter-spacing: -0.5px;">CLASS<span style="color: #2563eb;">MANAGER</span></span>
-                    <small style="font-size: 9px; color: #6b7280; font-weight: 600; letter-spacing: 0.5px; margin-top: -2px;">PRO VERSION</small>
-                </a>
-            </div>
+    <div id="mainContent" class="app-shell" style="display:grid;">
 
-            <nav class="header-center">
-                <div class="navbar" style="display: flex; gap: 10px; flex-wrap: wrap;">
-                    <button onclick="showSection('addStudentSection')" style="background: none; color: #374151; border: none; padding: 8px 12px; cursor: pointer; font-weight: 600; font-size: 14px;">➕ Add Student</button>
-                    <button onclick="showSection('summarySection')" style="background: none; color: #374151; border: none; padding: 8px 12px; cursor: pointer; font-weight: 600; font-size: 14px;">📊 Dashboard</button>
-                    <button onclick="showSection('pendingSection')" style="background: none; color: #374151; border: none; padding: 8px 12px; cursor: pointer; font-weight: 600; font-size: 14px;">⚠️ Pending</button>
-                    <button onclick="showSection('studentListSection')" style="background: none; color: #374151; border: none; padding: 8px 12px; cursor: pointer; font-weight: 600; font-size: 14px;">👥 Student List</button>
+        <!-- LEFT SIDEBAR -->
+        <aside class="sidebar">
+            <div>
+                <div class="brand-box">
+                    <div class="brand-icon">📐</div>
+                    <a href="#" style="text-decoration: none; display: flex; flex-direction: column;">
+                        <span style="font-size: 18px; font-weight: 700; color: #ffffff; letter-spacing: -0.5px;">CLASS<span style="color: #a5b4fc;">MANAGER</span></span>
+                        <small style="font-size: 9px; color: rgba(255,255,255,0.75); font-weight: 600; letter-spacing: 0.5px; margin-top: -1px;">PRO VERSION</small>
+                    </a>
                 </div>
-            </nav>
 
-            <div class="header-right">
-                <button class="dark-mode-toggle" onclick="toggleDarkMode()" style="background: #f3f4f6; border: none; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center;">🌙</button>
+                <nav class="nav-list navbar">
+                    <button class="nav-btn active" onclick="setActiveNav(this); showSection('summarySection')">
+                        <span>📊</span> Dashboard
+                    </button>
+                    <button class="nav-btn" onclick="setActiveNav(this); showSection('addStudentSection')">
+                        <span>➕</span> Add Student
+                    </button>
+                    <button class="nav-btn" onclick="setActiveNav(this); showSection('studentListSection')">
+                        <span>👥</span> Student List
+                    </button>
+                    <button class="nav-btn" onclick="setActiveNav(this); showSection('pendingSection')">
+                        <span>⚠️</span> Pending
+                    </button>
+                </nav>
             </div>
-        </header>
-        
-        <!-- Global Filters -->
-        <div class="card" style="margin-bottom: 20px;">
-            <input type="text" id="searchBar" placeholder="🔍 Search Name..." onkeyup="renderStudents()">
-            <div style="display: flex; gap: 10px; margin-top: 10px;">
-                <select id="monthSelect" onchange="renderStudents()" style="flex: 1; padding: 10px;">
-                    <option value="January">January</option>
-                    <option value="February">February</option>
-                    <option value="March">March</option>
-                    <option value="April">April</option>
-                    <option value="May">May</option>
-                    <option value="June">June</option>
-                    <option value="July">July</option>
-                    <option value="August">August</option>
-                    <option value="September" selected>September</option>
-                    <option value="October">October</option>
-                    <option value="November">November</option>
-                    <option value="December">December</option>
-                </select>
 
-                <select id="gradeFilter" onchange="renderStudents()" style="flex: 1; padding: 10px;">
-                    <option value="All">All Grades (ඔක්කොම)</option>
+            <div class="sidebar-footer">
+                <button type="button" class="nav-btn" onclick="exportJSONBackup()">
+                    <span>💾</span> Backup JSON
+                </button>
+            </div>
+        </aside>
+
+        <!-- CENTER MAIN CONTENT -->
+        <main class="main-content">
+            <!-- Top Search & Date / Dark Mode Bar -->
+            <header class="topbar main-header">
+                <div class="search-box">
+                    <span>🔍</span>
+                    <input type="text" id="searchBar" placeholder="Search Name..." onkeyup="renderStudents()">
+                </div>
+
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <div class="date-pill" id="todayDateLabel"></div>
+                    <button class="dark-mode-toggle" onclick="toggleDarkMode()" style="background: #f3f4f6; border: none; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">🌙</button>
+                </div>
+            </header>
+
+            <!-- Global Filters -->
+            <div class="card" style="margin-bottom: 20px;">
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <select id="monthSelect" onchange="renderStudents()" style="flex: 1; min-width: 150px; padding: 10px;">
+                        <option value="January">January</option>
+                        <option value="February">February</option>
+                        <option value="March">March</option>
+                        <option value="April">April</option>
+                        <option value="May">May</option>
+                        <option value="June">June</option>
+                        <option value="July">July</option>
+                        <option value="August">August</option>
+                        <option value="September" selected>September</option>
+                        <option value="October">October</option>
+                        <option value="November">November</option>
+                        <option value="December">December</option>
+                    </select>
+
+                    <select id="gradeFilter" onchange="renderStudents()" style="flex: 1; min-width: 150px; padding: 10px;">
+                        <option value="All">All Grades (ඔක්කොම)</option>
+                        <option value="Grade 6">Grade 6</option>
+                        <option value="Grade 7">Grade 7</option>
+                        <option value="Grade 8">Grade 8</option>
+                        <option value="Grade 9">Grade 9</option>
+                        <option value="Grade 10">Grade 10</option>
+                        <option value="Grade 11">Grade 11</option>
+                        <option value="2026 set">2026 set</option>
+                    </select>
+                </div>
+
+                <select id="groupFilter" onchange="renderStudents()" style="width: 100%; padding: 10px; margin-top: 10px;">
+                    <option value="All">All Groups (ඔක්කොම පන්ති)</option>
+                    <option value="Grade 6 New">Grade 6 New</option>
+                    <option value="Grade 7 Saturday 8:30-10:30">Grade 7 Saturday 8:30-10:30</option>
+                    <option value="Grade 8 Tuesday 3:00-5:00">Grade 8 Tuesday 3:00-5:00</option>
+                    <option value="Grade 8 Monday 3:00-5:00">Grade 8 Monday 3:00-5:00</option>
+                    <option value="Grade 9 Maths Saturday 2:30-4:30">Grade 9 Maths Saturday 2:30-4:30</option>
+                    <option value="Grade 9 Maths Monday 5:30-7:30">Grade 9 Maths Monday 5:30-7:30</option>
+                    <option value="Grade 10 Thursday 3:00-5:00">Grade 10 Thursday 3:00-5:00</option>
+                    <option value="Grade 10 Thursday 5:30-7:30">Grade 10 Thursday 5:30-7:30</option>
+                    <option value="Grade 11 Saturday 6:00-8:00">Grade 11 Saturday 6:00-8:00</option>
+                    <option value="Individual Class">Individual Class</option>
+                    <option value="Group Class">Group Class</option>
+                    <option value="2026 set">2026 set</option>
+                </select>
+            </div>
+
+            <div id="birthdayAlert" style="margin-bottom: 20px; display: none;"></div>
+
+            <!-- Add / Edit Student Section -->
+            <div class="card nav-section" id="addStudentSection">
+                <h3 id="formTitle">+ Add New Student</h3>
+                <input type="hidden" id="editIdx">
+                <input type="text" id="studentName" placeholder="Student Name">
+                <input type="date" id="studentDOB" placeholder="Date of Birth">
+                <input type="text" id="parentPhone" placeholder="Parent WhatsApp Phone (e.g. 94771234567)">
+
+                <select id="studentGrade" style="width: 100%; padding: 10px; margin-bottom: 10px;">
+                    <option value="">Select Grade</option>
                     <option value="Grade 6">Grade 6</option>
                     <option value="Grade 7">Grade 7</option>
                     <option value="Grade 8">Grade 8</option>
@@ -65,145 +129,141 @@
                     <option value="Grade 11">Grade 11</option>
                     <option value="2026 set">2026 set</option>
                 </select>
-            </div> 
-            <select id="groupFilter" onchange="renderStudents()" style="width: 100%; padding: 10px; margin-top: 10px;">
-                <option value="All">All Groups (ඔක්කොම පන්ති)</option>
-                <option value="Grade 6 New">Grade 6 New</option>
-                <option value="Grade 7 Saturday 8:30-10:30">Grade 7 Saturday 8:30-10:30</option>
-                <option value="Grade 8 Tuesday 3:00-5:00">Grade 8 Tuesday 3:00-5:00</option>
-                <option value="Grade 8 Monday 3:00-5:00">Grade 8 Monday 3:00-5:00</option>
-                <option value="Grade 9 Maths Saturday 2:30-4:30">Grade 9 Maths Saturday 2:30-4:30</option>
-                <option value="Grade 9 Maths Monday 5:30-7:30">Grade 9 Maths Monday 5:30-7:30</option>
-                <option value="Grade 10 Thursday 3:00-5:00">Grade 10 Thursday 3:00-5:00</option>
-                <option value="Grade 10 Thursday 5:30-7:30">Grade 10 Thursday 5:30-7:30</option>
-                <option value="Grade 11 Saturday 6:00-8:00">Grade 11 Saturday 6:00-8:00</option>
-                <option value="Individual Class">Individual Class</option>
-                <option value="Group Class">Group Class</option>
-                <option value="2026 set">2026 set</option>
-            </select>
-        </div> 
 
-        <div id="birthdayAlert" style="margin-bottom: 20px; display: none;"></div>
+                <select id="group" style="width: 100%; padding: 10px; margin-bottom: 10px;">
+                    <option value="">Select Class Group</option>
+                    <option value="Grade 6 New">Grade 6 New</option>
+                    <option value="Grade 7 Saturday 8:30-10:30">Grade 7 Saturday 8:30-10:30</option>
+                    <option value="Grade 8 Tuesday 3:00-5:00">Grade 8 Tuesday 3:00-5:00</option>
+                    <option value="Grade 8 Monday 3:00-5:00">Grade 8 Monday 3:00-5:00</option>
+                    <option value="Grade 9 Maths Saturday 2:30-4:30">Grade 9 Maths Saturday 2:30-4:30</option>
+                    <option value="Grade 9 Maths Monday 5:30-7:30">Grade 9 Maths Monday 5:30-7:30</option>
+                    <option value="Grade 10 Thursday 3:00-5:00">Grade 10 Thursday 3:00-5:00</option>
+                    <option value="Grade 10 Thursday 5:30-7:30">Grade 10 Thursday 5:30-7:30</option>
+                    <option value="Grade 11 Saturday 6:00-8:00">Grade 11 Saturday 6:00-8:00</option>
+                    <option value="Individual Class">Individual Class</option>
+                    <option value="Group Class">Group Class</option>
+                    <option value="2026 set">2026 set</option>
+                </select>
 
-        <!-- Add / Edit Student Section -->
-        <div class="card nav-section" id="addStudentSection">
-            <h3 id="formTitle">+ Add New Student</h3>
-            <input type="hidden" id="editIdx">
-            <input type="text" id="studentName" placeholder="Student Name">
-            <input type="date" id="studentDOB" placeholder="Date of Birth">
-            <input type="text" id="parentPhone" placeholder="Parent WhatsApp Phone (e.g. 94771234567)">
-            
-            <select id="studentGrade" style="width: 100%; padding: 10px; margin-bottom: 10px;">
-                <option value="">Select Grade</option>
-                <option value="Grade 6">Grade 6</option>
-                <option value="Grade 7">Grade 7</option>
-                <option value="Grade 8">Grade 8</option>
-                <option value="Grade 9">Grade 9</option>
-                <option value="Grade 10">Grade 10</option>
-                <option value="Grade 11">Grade 11</option>
-                <option value="2026 set">2026 set</option>
-            </select>
-
-            <select id="group" style="width: 100%; padding: 10px; margin-bottom: 10px;">
-                <option value="">Select Class Group</option>
-                <option value="Grade 6 New">Grade 6 New</option>
-                <option value="Grade 7 Saturday 8:30-10:30">Grade 7 Saturday 8:30-10:30</option>
-                <option value="Grade 8 Tuesday 3:00-5:00">Grade 8 Tuesday 3:00-5:00</option>
-                <option value="Grade 8 Monday 3:00-5:00">Grade 8 Monday 3:00-5:00</option>
-                <option value="Grade 9 Maths Saturday 2:30-4:30">Grade 9 Maths Saturday 2:30-4:30</option>
-                <option value="Grade 9 Maths Monday 5:30-7:30">Grade 9 Maths Monday 5:30-7:30</option>
-                <option value="Grade 10 Thursday 3:00-5:00">Grade 10 Thursday 3:00-5:00</option>
-                <option value="Grade 10 Thursday 5:30-7:30">Grade 10 Thursday 5:30-7:30</option>
-                <option value="Grade 11 Saturday 6:00-8:00">Grade 11 Saturday 6:00-8:00</option>
-                <option value="Individual Class">Individual Class</option>
-                <option value="Group Class">Group Class</option>
-                <option value="2026 set">2026 set</option>
-            </select>
-
-            <input type="number" id="monthlyFee" placeholder="Monthly Fee (Rs.)">
-            <button onclick="addOrUpdateStudent()" style="background: #27ae60;">Save Student</button>
-        </div>
-
-        <!-- Dashboard Section -->
-        <div class="nav-section" id="summarySection">
-            <div class="card" id="incomeSummary" style="background: #f8f9fa; border-left: 8px solid #2980b9; margin-bottom: 20px; color: black;">
-                <h3>📊 Class Summary (<span id="summaryMonth">September</span>)</h3>
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-top: 15px; text-align: center;">
-                    <div style="background: white; padding: 10px; border-radius: 5px; border: 1px solid #ddd;">
-                        <small style="color: gray;">Total Expected</small>
-                        <h4 id="totalExpected" style="margin: 5px 0 0 0; color: #2c3e50;">Rs. 0</h4>
-                    </div>
-                    <div style="background: white; padding: 10px; border-radius: 5px; border: 1px solid #ddd;">
-                        <small style="color: gray;">Collected</small>
-                        <h4 id="totalCollected" style="margin: 5px 0 0 0; color: #27ae60;">Rs. 0</h4>
-                    </div>
-                    <div style="background: white; padding: 10px; border-radius: 5px; border: 1px solid #ddd;">
-                        <small style="color: gray;">Pending</small>
-                        <h4 id="totalPending" style="margin: 5px 0 0 0; color: #c0392b;">Rs. 0</h4>
-                    </div>
-                    <div style="background: white; padding: 10px; border-radius: 5px; border: 1px solid #ddd;">
-                        <small style="color: gray;">Total Students</small>
-                        <h4 id="totalStudentsCount" style="margin: 5px 0 0 0; color: #8e44ad;">0</h4>
-                    </div>
-                </div>
-                <div id="gradeCounts" style="margin-top: 15px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; font-size: 11px; font-weight: bold; color: #555;"></div>
+                <input type="number" id="monthlyFee" placeholder="Monthly Fee (Rs.)">
+                <button onclick="addOrUpdateStudent()" style="background: #27ae60;">Save Student</button>
             </div>
 
-            <div class="card" style="text-align: center; border-top: 5px solid #25D366; margin-bottom: 20px;">
-                <h4 style="margin-bottom: 5px;">Bulk Actions Panel (WhatsApp & Excel)</h4>
-                <p style="font-size: 12px; color: gray; margin-bottom: 15px;">දැනට තෝරාගෙන ඇති ලිස්ට් එකට අනුව ක්‍රියාත්මක වේ.</p>
-                
-                <button onclick="sendBulkProgress()" style="background: #25D366; width: 100%; padding: 12px; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 14px; margin-bottom: 10px;">
-                    🚀 Send All Progress Reports
-                </button>
+            <!-- Dashboard Section -->
+            <div class="nav-section" id="summarySection">
+                <div class="card" id="incomeSummary" style="margin-bottom: 20px;">
+                    <h3>📊 Class Summary (<span id="summaryMonth">September</span>)</h3>
 
-                <button onclick="sendBulk3WeekReminders()" style="background: #f39c12; width: 100%; padding: 12px; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 14px; margin-bottom: 10px;">
-                    ⚠️ Send Bulk 3-Week Reminders
-                </button>
-                
-                <button onclick="sendBulk4WeekReminders()" style="background: #c0392b; width: 100%; padding: 12px; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 14px; margin-bottom: 10px;">
-                    🚨 Send Bulk 4-Week Alerts
-                </button>
+                    <div class="stats-grid" style="margin-top: 15px; margin-bottom: 0;">
+                        <div class="stat-card">
+                            <div class="stat-label">Total Expected</div>
+                            <div class="stat-value" id="totalExpected" style="font-size: 1.25rem; color: #2c3e50;">Rs. 0</div>
+                            <div class="stat-sub">Monthly target</div>
+                        </div>
+                        <div class="stat-card highlight">
+                            <div class="stat-label">Collected</div>
+                            <div class="stat-value" id="totalCollected" style="font-size: 1.25rem;">Rs. 0</div>
+                            <div class="stat-sub">Fees received</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Pending</div>
+                            <div class="stat-value" id="totalPending" style="font-size: 1.25rem; color: #c0392b;">Rs. 0</div>
+                            <div class="stat-sub">Due balance</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Total Students</div>
+                            <div class="stat-value" id="totalStudentsCount" style="font-size: 1.25rem; color: #8e44ad;">0</div>
+                            <div class="stat-sub">Enrolled</div>
+                        </div>
+                    </div>
 
-                <div id="bulkStatus" style="margin-top: 12px; font-size: 13px; font-weight: bold; color: #e74c3c;"></div>
-                
-                <button onclick="exportToExcel()" style="background: #34495e; margin-top: 10px; width: 100%; padding: 10px; color: white; border: none; border-radius: 5px; cursor: pointer;">
-                    📥 Export Student List (Excel/CSV)
-                </button>
-                
-                <!-- Custom Message Box Section -->
-                <div style="margin-top: 15px; border-top: 1px dashed #ccc; padding-top: 15px;">
-                    <textarea id="customBulkMsg" placeholder="✍️ මෙතන ඔයාට යවන්න ඕනේ ඕනෑම Custom Message එකක් ලියන්න..." style="width: 100%; height: 80px; padding: 10px; border-radius: 8px; border: 1px solid #ccc; font-family: inherit; font-size: 13px; box-sizing: border-box;"></textarea>
-                    
-                    <button onclick="sendCustomBulkMessage()" style="background: #8e44ad; width: 100%; padding: 12px; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 14px; margin-top: 8px;">
-                        📢 Send Custom Message to All
-                    </button>
+                    <div id="gradeCounts" style="margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; font-size: 11px; font-weight: bold;"></div>
                 </div>
 
-                <!-- JSON Backup & Restore Buttons -->
-                <div style="display: flex; gap: 10px; margin-top: 10px;">
-                    <button onclick="exportJSONBackup()" style="background: #27ae60; flex: 1; padding: 10px; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold;">
-                        💾 Export Backup (JSON)
+                <div class="card" style="text-align: center; border-top: 5px solid #25D366; margin-bottom: 20px;">
+                    <h4 style="margin-bottom: 5px;">Bulk Actions Panel (WhatsApp & Excel)</h4>
+                    <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 15px;">දැනට තෝරාගෙන ඇති ලිස්ට් එකට අනුව ක්‍රියාත්මක වේ.</p>
+
+                    <button onclick="sendBulkProgress()" style="background: #25D366; width: 100%; padding: 12px; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 14px; margin-bottom: 10px;">
+                        🚀 Send All Progress Reports
                     </button>
-                    
-                    <label style="background: #e67e22; flex: 1; padding: 10px; color: white; border-radius: 5px; cursor: pointer; font-weight: bold; text-align: center; display: block;">
-                        📂 Restore Backup
-                        <input type="file" id="jsonInput" accept=".json" onchange="importJSONBackup(event)" style="display: none;">
-                    </label>
+
+                    <button onclick="sendBulk3WeekReminders()" style="background: #f39c12; width: 100%; padding: 12px; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 14px; margin-bottom: 10px;">
+                        ⚠️ Send Bulk 3-Week Reminders
+                    </button>
+
+                    <button onclick="sendBulk4WeekReminders()" style="background: #c0392b; width: 100%; padding: 12px; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 14px; margin-bottom: 10px;">
+                        🚨 Send Bulk 4-Week Alerts
+                    </button>
+
+                    <div id="bulkStatus" style="margin-top: 12px; font-size: 13px; font-weight: bold; color: #e74c3c;"></div>
+
+                    <button onclick="exportToExcel()" style="background: #34495e; margin-top: 10px; width: 100%; padding: 10px; color: white; border: none; border-radius: 5px; cursor: pointer;">
+                        📥 Export Student List (Excel/CSV)
+                    </button>
+
+                    <!-- Custom Message Box Section -->
+                    <div style="margin-top: 15px; border-top: 1px dashed #ccc; padding-top: 15px;">
+                        <textarea id="customBulkMsg" placeholder="✍️ මෙතන ඔයාට යවන්න ඕනේ ඕනෑම Custom Message එකක් ලියන්න..." style="width: 100%; height: 80px; padding: 10px; border-radius: 8px; border: 1px solid #ccc; font-family: inherit; font-size: 13px; box-sizing: border-box;"></textarea>
+
+                        <button onclick="sendCustomBulkMessage()" style="background: #8e44ad; width: 100%; padding: 12px; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 14px; margin-top: 8px;">
+                            📢 Send Custom Message to All
+                        </button>
+                    </div>
+
+                    <!-- JSON Backup & Restore Buttons -->
+                    <div style="display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap;">
+                        <button onclick="exportJSONBackup()" style="background: #27ae60; flex: 1; min-width: 150px; padding: 10px; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold;">
+                            💾 Export Backup (JSON)
+                        </button>
+
+                        <label style="background: #e67e22; flex: 1; min-width: 150px; padding: 10px; color: white; border-radius: 5px; cursor: pointer; font-weight: bold; text-align: center; display: block;">
+                            📂 Restore Backup
+                            <input type="file" id="jsonInput" accept=".json" onchange="importJSONBackup(event)" style="display: none;">
+                        </label>
+                    </div>
                 </div>
             </div>
-        </div>
 
-        <!-- Pending Section -->
-        <div class="card nav-section" id="pendingSection" style="border: 2px solid #e74c3c;">
-            <h3 style="color: #e74c3c; margin-top: 0;">⚠️ Pending Payments (ගාස්තු ගෙවීමට ඇති අය)</h3>
-            <div id="pendingDisplay"></div>
-        </div>
+            <!-- Pending Section -->
+            <div class="card nav-section" id="pendingSection" style="border: 2px solid #e74c3c;">
+                <h3 style="color: #e74c3c; margin-top: 0;">⚠️ Pending Payments (ගාස්තු ගෙවීමට ඇති අය)</h3>
+                <div id="pendingDisplay"></div>
+            </div>
 
-        <!-- Student List Section -->
-        <div class="nav-section" id="studentListSection">
-            <div id="studentList"></div>
-        </div>
+            <!-- Student List Section -->
+            <div class="nav-section" id="studentListSection">
+                <div id="studentList"></div>
+            </div>
+        </main>
+
+        <!-- RIGHT PANEL -->
+        <aside class="right-panel">
+            <div class="profile-box">
+                <div class="avatar">👨‍🏫</div>
+                <h3>Welcome!</h3>
+                <p style="font-size: 0.84rem; color: var(--text-muted); margin-top: 4px;">Class Manager Pro</p>
+            </div>
+
+            <div>
+                <h4 style="font-size: 0.92rem; margin-bottom: 12px;">Quick Actions</h4>
+                <div class="quick-grid">
+                    <button type="button" class="quick-tile q-pink" onclick="showSection('addStudentSection')">
+                        <span class="q-icon">➕</span> Add Student
+                    </button>
+                    <button type="button" class="quick-tile q-green" onclick="showSection('studentListSection')">
+                        <span class="q-icon">👥</span> Students
+                    </button>
+                    <button type="button" class="quick-tile q-amber" onclick="showSection('pendingSection')">
+                        <span class="q-icon">⚠️</span> Pending
+                    </button>
+                    <button type="button" class="quick-tile q-blue" onclick="showSection('summarySection')">
+                        <span class="q-icon">📊</span> Summary
+                    </button>
+                </div>
+            </div>
+        </aside>
 
     </div>
 
@@ -212,7 +272,7 @@
         <div style="background:white; padding:25px; border-radius:12px; width:90%; max-width:400px; text-align:center; box-shadow:0 5px 15px rgba(0,0,0,0.3); color:#333;">
             <h3 id="bulkModalTitle" style="margin-top:0; color:#25D366;">📲 Send WhatsApp Messages</h3>
             <p id="bulkModalStatus" style="font-size:14px; color:#555; margin:15px 0;">Preparing messages...</p>
-            
+
             <div style="background:#eee; border-radius:10px; height:10px; width:100%; margin-bottom:20px; overflow:hidden;">
                 <div id="bulkProgressBar" style="background:#25D366; width:0%; height:100%; transition:width 0.3s;"></div>
             </div>
@@ -228,6 +288,24 @@
         </div>
     </div>
 
+    <script>
+        function setActiveNav(btn) {
+            document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+            if (btn) btn.classList.add("active");
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const dateEl = document.getElementById("todayDateLabel");
+            if (dateEl) {
+                dateEl.innerText = new Date().toLocaleDateString("en-GB", {
+                    weekday: "short",
+                    day: "numeric",
+                    month: "short",
+                    year: "numeric"
+                });
+            }
+        });
+    </script>
     <script src="script.js"></script>
 </body>
 </html>
