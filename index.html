@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
     <link rel="stylesheet" href="style.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<base target="_blank">
 </head>
 <body>
 
@@ -44,6 +45,7 @@
             </div>
 
             <div class="sidebar-footer">
+                <!-- FIX: setActiveNav(this) ain kala - meka tab ekak ne, action button ekak -->
                 <button type="button" class="nav-btn" onclick="exportJSONBackup()">
                     <span>💾</span> Backup JSON
                 </button>
@@ -64,13 +66,14 @@
                     <button class="dark-mode-toggle" onclick="toggleDarkMode()" style="background: #f3f4f6; border: none; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">🌙</button>
                 </div>
             </header>
-            <!-- Main Content ඇතුළට -->
+
+            <!-- Promote & Archive Section -->
                 <div class="card nav-section" id="promoteSection" style="display:none;">
                   <h3>🎓 Bulk Grade Promotion & Pass-out Archive</h3>
                   <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">
                     ශ්‍රේණි ඊළඟ grade එකට මාරු කර අලුත් ගාස්තු යොදන්න. Grade 11 ළමයින් delete නොකර <b>Passed / Archived</b> ලෙස වෙන් කරන්න.
                   </p>
-                
+
                   <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:12px; margin-bottom:14px;">
                     <div>
                       <label style="font-size:12px; font-weight:600;">Grade 6 → 7 Fee (Rs.)</label>
@@ -93,11 +96,16 @@
                       <input type="number" id="feeGrade11" placeholder="උදා: 2500">
                     </div>
                   </div>
-                
+
                   <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px;">
                     <button type="button" onclick="promoteAllGrades()" style="flex:1; min-width:200px; background:#3730a3;">
                       ⬆️ Promote All Grades & Update Fees
                     </button>
+                    <!-- FIX: 2026 set option -->
+                    <label style="display:flex; align-items:center; gap:6px; font-size:12px; font-weight:600; cursor:pointer; flex:1; min-width:200px;">
+                      <input type="checkbox" id="archive2026Set" style="width:16px; height:16px; margin:0;">
+                      "2026 set" (O/L) studentsfah Archive karanna
+                    </label>
                     <button type="button" onclick="archiveGrade11Students()" style="flex:1; min-width:200px; background:#d97706;">
                       📦 Archive Grade 11 (Pass-out)
                     </button>
@@ -105,9 +113,9 @@
                       ↩️ Undo Last Promote
                     </button>
                   </div>
-                
+
                   <hr style="border:none; border-top:1px dashed var(--border-soft); margin:16px 0;">
-                
+
                   <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
                     <h4 style="margin:0;">📦 Archived / Passed Students (<span id="archivedCount">0</span>)</h4>
                     <button type="button" onclick="toggleArchivedList()" style="width:auto; padding:8px 14px; font-size:13px; background:#475569;">
@@ -229,7 +237,8 @@
                         <div class="stat-card">
                             <div class="stat-label">Total Students</div>
                             <div class="stat-value" id="totalStudentsCount" style="font-size: 1.25rem; color: #8e44ad;">0</div>
-                            <div class="stat-sub">Enrolled</div>
+                            <!-- FIX: label eka dynamic - filter wada karanakota "Filtered result" pennenawa -->
+                            <div class="stat-sub" id="studentsLabelSub">Enrolled</div>
                         </div>
                     </div>
 
