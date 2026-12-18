@@ -8,6 +8,7 @@ let students = [];
 const monthsOrder = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 let bulkQueue = [];
 let bulkCurrentIndex = 0;
+let bulkSkipped = 0; // FIX: phone number naththam skip unu ganana denna
 
 function cleanPhoneNumber(phone) {
     if (!phone) return "";
@@ -48,10 +49,13 @@ async function loadData() {
 
 async function saveData() {
     try {
+        // FIX: "application/json" + no-cors = preflight fail wena nisa data save wenne ne.
+        // "text/plain" simple request ekak nisa preflight eka yawanne ne — Apps Script
+        // eka e.postData.contents walinma JSON eka read karannam.
         await fetch(`${SCRIPT_URL}?token=${encodeURIComponent(API_TOKEN)}`, {
             method: "POST",
             mode: "no-cors",
-            headers: { "Content-Type": "application/json" },
+            headers: { "Content-Type": "text/plain" },
             body: JSON.stringify(students)
         });
     } catch (error) {
@@ -123,6 +127,9 @@ function renderStudents() {
     let currentMonthIdx = monthsOrder.indexOf(month);
     let activeStudents = getActiveStudents();
 
+    // FIX: filter wada karanakota summary label eka "Filtered result" wenawa
+    let isFiltered = (search !== "") || (selectedGrade !== "All") || (selectedGroup !== "All");
+
     let filteredList = activeStudents.filter(s => {
         let matchesSearch = (s.name || "").toLowerCase().includes(search);
         let matchesGrade = (selectedGrade === "All") || (s.grade === selectedGrade);
@@ -143,7 +150,8 @@ function renderStudents() {
         let sIdx = students.indexOf(s);
         let sameGradeStudents = activeStudents.filter(st => st.grade === s.grade);
         let rankedInGrade = [...sameGradeStudents].sort((a, b) => (b.marks?.[month] || 0) - (a.marks?.[month] || 0));
-        let rank = rankedInGrade.findIndex(rs => rs.name === s.name) + 1;
+        // FIX: duplicate names wala rank eka galanawa nam — object reference eken compare karanawa
+        let rank = rankedInGrade.findIndex(rs => rs === s) + 1;
 
         if (!s.attendance) s.attendance = {};
         if (!s.attendance[month]) s.attendance[month] = ["-", "-", "-", "-"];
@@ -203,7 +211,7 @@ function renderStudents() {
     });
 
     updatePendingList();
-    updateIncomeSummary(filteredList);
+    updateIncomeSummary(filteredList, isFiltered);
 }
 
 async function saveMarks(sIdx, month) {
@@ -240,7 +248,8 @@ function sendProgress(idx, month) {
     let sameGradeStudents = getActiveStudents().filter(st => st.grade === s.grade);
     let rankedInGrade = [...sameGradeStudents].sort((a, b) => (b.marks?.[month] || 0) - (a.marks?.[month] || 0));
 
-    let rank = rankedInGrade.findIndex(rs => rs.name === s.name) + 1;
+    // FIX: duplicate names — object reference eken compare
+    let rank = rankedInGrade.findIndex(rs => rs === s) + 1;
     let first = rankedInGrade[0] ? (rankedInGrade[0].marks?.[month] || 0) : "0";
     let second = rankedInGrade[1] ? (rankedInGrade[1].marks?.[month] || 0) : "0";
     let third = rankedInGrade[2] ? (rankedInGrade[2].marks?.[month] || 0) : "0";
@@ -270,6 +279,7 @@ function startBulkQueue(list, title) {
     }
     bulkQueue = list;
     bulkCurrentIndex = 0;
+    bulkSkipped = 0;
 
     let modalTitle = document.getElementById("bulkModalTitle");
     if (modalTitle) modalTitle.innerText = title;
@@ -295,6 +305,7 @@ function updateBulkModalUI() {
         let item = bulkQueue[current];
         if (statusDiv) {
             statusDiv.innerHTML = `<b>Progress:</b> (${current + 1}/${total}) sent<br>` +
+                                  (bulkSkipped > 0 ? `<b style="color:#e67e22;">Skipped (no phone): ${bulkSkipped}</b><br>` : "") +
                                   `<b>Next Student:</b> ${item.student.name} (${item.student.phone || 'No phone'})`;
         }
         if (sendBtn) {
@@ -302,7 +313,11 @@ function updateBulkModalUI() {
             sendBtn.innerText = `🚀 Send to ${item.student.name}`;
         }
     } else {
-        if (statusDiv) statusDiv.innerHTML = `<b>✅ සියලුම මැසේජ් යවා අවසන්!</b>`;
+        // FIX: phone naththam skip unu aya count ekath pennanawa
+        if (statusDiv) {
+            statusDiv.innerHTML = `<b>✅ සියලුම මැසේජ් යවා අවසන්!</b>` +
+                                  (bulkSkipped > 0 ? `<br><span style="color:#e67e22;">⚠️ Phone number නැති නිසා ${bulkSkipped} දෙනෙක් skip කළා</span>` : "");
+        }
         if (sendBtn) sendBtn.style.display = "none";
     }
 }
@@ -313,6 +328,8 @@ function sendNextBulkMessage() {
         let phone = cleanPhoneNumber(item.student.phone);
         if (phone) {
             window.open(`https://wa.me/${phone}?text=${encodeURIComponent(item.message)}`, '_blank');
+        } else {
+            bulkSkipped++;
         }
         bulkCurrentIndex++;
         updateBulkModalUI();
@@ -324,6 +341,7 @@ function closeBulkModal() {
     if (bulkModal) bulkModal.style.display = "none";
     bulkQueue = [];
     bulkCurrentIndex = 0;
+    bulkSkipped = 0;
 }
 
 // ========================================================
@@ -333,9 +351,11 @@ function sendBulkBirthdaysModal() {
     let today = new Date();
     let dateStr = (today.getMonth() + 1).toString().padStart(2, '0') + "-" + today.getDate().toString().padStart(2, '0');
 
+    // FIX: includes() walata wada exact match — "2009-12-05" eke "09-12" substring eka
+    // Sep 12 eke false alert ekak denne ne. slice(5) = "MM-DD" exact compare.
     let birthdaysToday = getActiveStudents().filter(s => {
         let bDay = s.birthday || s.dob || "";
-        return bDay.includes(dateStr);
+        return bDay.slice(5) === dateStr;
     });
 
     let queue = birthdaysToday.map(s => {
@@ -363,7 +383,7 @@ function send4WeekRemind(idx, month) {
               `කෙසේ වෙතත්, පසුගිය *${month}* මාසයට අදාළ පන්ති ගාස්තු ගෙවීම් පිළිබඳව තවමත් අපගේ පද්ධතියේ යාවත්කාලීන වී නැති බව කාරුණිකව මතක් කර සිටිමු.\n\n` +
               `ඔබ දැනටමත් එම ගෙවීම සිදු කර ඇත්නම්, කරුණාකර මෙම පණිවිඩය නොසලකා හරින්න. ` +
               `කිසියම් අපහසුතාවක් ඇත්නම් අපව දැනුවත් කරන මෙන් ඉල්ලා සිටිමි.\n\n` +
-              `ස්තුතියි! 🌸\n*Excellence Maths Class*`;
+              `ස්තූතියි! 🌸\n*Excellence Maths Class*`;
 
     window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
 }
@@ -394,7 +414,7 @@ function sendBulkProgress() {
         let score = s.marks?.[month] || 0;
         let sameGradeStudents = activeStudents.filter(st => st.grade === s.grade);
         let rankedInGrade = [...sameGradeStudents].sort((a, b) => (b.marks?.[month] || 0) - (a.marks?.[month] || 0));
-        let rank = rankedInGrade.findIndex(rs => rs.name === s.name) + 1;
+        let rank = rankedInGrade.findIndex(rs => rs === s) + 1;
         let first = rankedInGrade[0]?.marks?.[month] || 0;
         let second = rankedInGrade[1]?.marks?.[month] || 0;
         let third = rankedInGrade[2]?.marks?.[month] || 0;
@@ -583,7 +603,8 @@ function updatePendingList() {
     }
 }
 
-function updateIncomeSummary(dataToShow) {
+// FIX: isFiltered parameter ekak — filter wada karanakota label eka "Filtered result" wenawa
+function updateIncomeSummary(dataToShow, isFiltered) {
     let listToCalculate = dataToShow || getActiveStudents();
     let month = document.getElementById("monthSelect").value;
     let summaryMonthLabel = document.getElementById("summaryMonth");
@@ -612,11 +633,13 @@ function updateIncomeSummary(dataToShow) {
     let tc = document.getElementById("totalCollected");
     let tp = document.getElementById("totalPending");
     let tsc = document.getElementById("totalStudentsCount");
+    let tsl = document.getElementById("studentsLabelSub");
 
     if (te) te.innerText = `Rs. ${totalExpected.toLocaleString()}`;
     if (tc) tc.innerText = `Rs. ${totalCollected.toLocaleString()}`;
     if (tp) tp.innerText = `Rs. ${totalPending.toLocaleString()}`;
     if (tsc) tsc.innerText = listToCalculate.filter(s => !s.archived).length;
+    if (tsl) tsl.innerText = isFiltered ? "Filtered result" : "Enrolled";
 
     let gradeHtml = Object.keys(counts)
         .sort()
@@ -647,7 +670,7 @@ async function togglePaid(idx, month) {
         let phone = cleanPhoneNumber(s.phone);
         if (phone) {
             let receiptNo = "RCPT-" + Date.now().toString().slice(-6);
-            let msg = `━━━━━━━━━━━━━━━━━━━━\n🌟 *EXCELLENCE MATHS CLASS* 🌟\n━━━━━━━━━━━━━━━━━━━━\n*DATE:* ${dateString}\n*RECEIPT NO:* #${receiptNo}\n━━━━━━━━━━━━━━━━━━━━\n*NAME:* ${s.name}\n*GRADE:* ${s.grade || 'N/A'}\n*MONTH:* ${month}\n*FEE:* Rs. ${s.fee}.00\n━━━━━━━━━━━━━━━━━━━━\n*STATUS:* ✅ *SUCCESSFULLY PAID*\n━━━━━━━━━━━━━━━━━━━━\nස්තුතියි! පන්තියේදී හමුවෙමු.`;
+            let msg = `━━━━━━━━━━━━━━━━━━━━\n🌟 *EXCELLENCE MATHS CLASS* 🌟\n━━━━━━━━━━━━━━━━━━━━\n*DATE:* ${dateString}\n*RECEIPT NO:* #${receiptNo}\n━━━━━━━━━━━━━━━━━━━━\n*NAME:* ${s.name}\n*GRADE:* ${s.grade || 'N/A'}\n*MONTH:* ${month}\n*FEE:* Rs. ${s.fee}.00\n━━━━━━━━━━━━━━━━━━━━\n*STATUS:* ✅ *SUCCESSFULLY PAID*\n━━━━━━━━━━━━━━━━━━━━\nස්තූතියි! පන්තියේදී හමුවෙමු.`;
             window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
         }
     }
@@ -675,6 +698,9 @@ function editStudent(idx) {
     document.getElementById("editIdx").value = idx;
 
     document.getElementById("formTitle").innerText = "📝 Edit Student";
+
+    // FIX: form eka fill unath user Student List ekema innawa — form section eka open karanawa
+    showSection('addStudentSection');
     window.scrollTo(0, 0);
 }
 
@@ -746,9 +772,10 @@ function checkBirthdays() {
     let alertDiv = document.getElementById("birthdayAlert");
     if (!alertDiv) return;
 
+    // FIX: slice(5) exact match — "2009-12-05" eke "09-12" false positive eka nathara
     let birthdaysToday = getActiveStudents().filter(s => {
         let bDay = s.birthday || s.dob || "";
-        return bDay.includes(dateStr);
+        return bDay.slice(5) === dateStr;
     });
 
     if (birthdaysToday.length > 0) {
@@ -804,9 +831,11 @@ function sendSingleBirthdayWish(idx) {
 // 📁 BACKUP, UTILITIES & PDF REPORT GENERATION
 // ========================================================
 function exportToExcel() {
+    // FIX: CSV injection / quotes escape — names wala " thiyenawa nam CSV break wenne ne
+    const esc = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
     let csvContent = "data:text/csv;charset=utf-8,\uFEFFName,Phone,Grade,Group,Monthly Fee\n";
     getActiveStudents().forEach(s => {
-        csvContent += `"${s.name}","${s.phone}","${s.grade}","${s.group}","${s.fee}"\n`;
+        csvContent += `${esc(s.name)},${esc(s.phone)},${esc(s.grade)},${esc(s.group)},${esc(s.fee)}\n`;
     });
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement("a");
@@ -865,7 +894,7 @@ function downloadReportCard(idx, month) {
 
     let sameGradeStudents = getActiveStudents().filter(st => st.grade === s.grade);
     let rankedInGrade = [...sameGradeStudents].sort((a, b) => (b.marks?.[month] || 0) - (a.marks?.[month] || 0));
-    let rank = rankedInGrade.findIndex(rs => rs.name === s.name) + 1;
+    let rank = rankedInGrade.findIndex(rs => rs === s) + 1;
 
     let printDiv = document.createElement("div");
     printDiv.style.padding = "30px";
@@ -964,8 +993,16 @@ async function promoteAllGrades() {
         return;
     }
 
+    // FIX: localStorage quota error (5MB+) catch karanawa — promote eka madata hang wenne ne
     const backupSnapshot = JSON.stringify(students);
-    localStorage.setItem("class_manager_pre_promote_backup", backupSnapshot);
+    try {
+        localStorage.setItem("class_manager_pre_promote_backup", backupSnapshot);
+    } catch (e) {
+        console.warn("Undo backup save failed (storage full):", e);
+        if (!confirm("⚠️ Undo backup එක save වෙන්නේ නැත (data එක ලොකුයි). ඒ වුණත් Promote එක continue කරන්නද?")) {
+            return;
+        }
+    }
 
     let promotedCount = 0;
     students.forEach(student => {
@@ -994,19 +1031,28 @@ async function promoteAllGrades() {
     alert(`සාර්ථකයි! සිසුන් ${promotedCount} දෙනෙක් update වුණා.`);
 }
 
+// FIX: "2026 set" kiyana O/L studentsfah archive karanna checkbox option ekak
 async function archiveGrade11Students() {
     if (!Array.isArray(students) || students.length === 0) return;
 
+    const include2026Set = document.getElementById("archive2026Set")?.checked || false;
+
     const grade11Active = students.filter(s => !s.archived && (s.grade || "").trim() === "Grade 11");
-    if (grade11Active.length === 0) {
-        alert("Archive කිරීමට active Grade 11 සිසුන් නැත.");
+    const set2026Active = include2026Set
+        ? students.filter(s => !s.archived && (s.grade || "").trim() === "2026 set")
+        : [];
+
+    const totalToArchive = grade11Active.length + set2026Active.length;
+    if (totalToArchive === 0) {
+        alert("Archive කිරීමට active Grade 11 / 2026 set සිසුන් නැත.");
         return;
     }
 
-    if (!confirm(`Grade 11 සිසුන් ${grade11Active.length} දෙනෙක් Passed / Archived ලෙස වෙන් කරන්නද?`)) return;
+    const label = include2026Set ? "Grade 11 + 2026 set" : "Grade 11";
+    if (!confirm(`${label} සිසුන් ${totalToArchive} දෙනෙක් Passed / Archived ලෙස වෙන් කරන්නද?`)) return;
 
     const yearLabel = new Date().getFullYear();
-    grade11Active.forEach(s => {
+    [...grade11Active, ...set2026Active].forEach(s => {
         s.archived = true;
         s.archivedYear = yearLabel;
     });
@@ -1014,7 +1060,7 @@ async function archiveGrade11Students() {
     await saveData();
     renderStudents();
     renderArchivedList();
-    alert(`සිසුන් ${grade11Active.length} දෙනෙක් Archive කරන ලදී.`);
+    alert(`සිසුන් ${totalToArchive} දෙනෙක් Archive කරන ලදී.`);
 }
 
 async function unarchiveStudent(index) {
